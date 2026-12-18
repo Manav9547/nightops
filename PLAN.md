@@ -23,3 +23,4 @@ Use each development PR for its checked SHA and CI log. CI exercises controlled 
 - P4 · Real Tirion ask-mode candidate 1106924fde59a2c87aa888da16295da82136d1a71402dad14bf5db9381634f94 restored the isolated sample. Two baseline failures, two passing oracles, check and smoke passed under Docker. No remote repair.
 - P5 · GitHub port and recovery tests with lost responses. No failing trusted main revision, so no live repair PR.
 - P6 · Real GitHub read-only rehearsal started against 768181c. Omega persisted the handover. Sonar returned 404. Dry runs are excluded from qualifying evidence.
+- P7 · Auditor, provider-specific receipts, immutable Docker image selection and optional real Tirion recovery. Continuity is evaluated separately from provider health. No event gate claim.

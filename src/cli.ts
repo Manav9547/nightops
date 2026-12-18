@@ -1,3 +1,4 @@
+import { audit } from "./audit.ts";
 import { parseArgs } from "node:util";
 import { randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
@@ -54,6 +55,16 @@ if (command === "shift") {
     console.log(error instanceof Error ? error.message : "Observation unavailable");
     process.exitCode = 1;
   }
+} else if (command === "audit") {
+  if (!v["run-id"]) throw Error("Supply --run-id");
+  const issues = audit(join(dir, "report"));
+  if (issues.length) {
+    console.error(issues.join("\n"));
+    process.exitCode = 1;
+  } else
+    console.log(
+      "Continuity and checksums passed. Review Sonar coverage and the main gate separately.",
+    );
 } else if (command === "resume" || command === "report") {
   if (!v["run-id"]) throw Error("Supply --run-id");
   const db = new DatabaseSync(join(dir, "run.sqlite"), { readOnly: true });
@@ -77,5 +88,5 @@ if (command === "shift") {
   if (command === "resume") await shift(settings, true);
 } else
   console.log(
-    "NightOps · doctor | shift [--mode dry-run|live] [--once | --duration 7h] [--interval 5m] [--write] | report | resume --run-id ID",
+    "NightOps · doctor | shift [--mode dry-run|live] [--once | --duration 7h] [--interval 5m] [--write] | report | audit | resume --run-id ID",
   );

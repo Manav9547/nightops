@@ -81,10 +81,18 @@ export class Ledger {
       throw e;
     }
   }
-  event(role: string, action: string, outcome: string, detail = "", ms = 0, digest = "") {
+  event(
+    role: string,
+    action: string,
+    outcome: string,
+    detail = "",
+    ms = 0,
+    digest = "",
+    utc = new Date().toISOString(),
+  ) {
     this.db
       .prepare("INSERT INTO events(utc,role,action,outcome,ms,detail,digest) VALUES(?,?,?,?,?,?,?)")
-      .run(new Date().toISOString(), role, action, outcome, Math.round(ms), detail, digest);
+      .run(utc, role, action, outcome, Math.round(ms), detail, digest);
   }
   events() {
     return this.db.prepare("SELECT * FROM events ORDER BY seq").all() as unknown as Receipt[];
