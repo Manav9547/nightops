@@ -20,7 +20,9 @@ const source = readFileSync(target, "utf8");
 const ledger = new Ledger(values.root ?? ".nightops", {
   id,
   mode: "lab",
-  revision: execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+  revision:
+    process.env.NIGHTOPS_IMAGE_SHA ??
+    execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
   configHash: hash(source + readFileSync("nightops.json", "utf8")),
   started: new Date().toISOString(),
 });
