@@ -1,0 +1,10 @@
+*
+!package.json
+!package-lock.json
+!biome.json
+!tsconfig.json
+!nightops.json
+!src/
+!tests/
+!examples/
+!lab/

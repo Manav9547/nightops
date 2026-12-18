@@ -10,14 +10,15 @@
     "lint": "biome lint .",
     "typecheck": "tsc --noEmit",
     "build": "tsc",
-    "test": "node --disable-warning=ExperimentalWarning --test \"tests/*.test.ts\"",
-    "test:smoke": "node --disable-warning=ExperimentalWarning --test tests/smoke.test.ts",
-    "test:integration": "node --disable-warning=ExperimentalWarning --test tests/rooms.test.ts tests/oracle.test.ts",
+    "test": "node --disable-warning=ExperimentalWarning --test --test-reporter=tap \"tests/*.test.ts\"",
+    "test:smoke": "node --disable-warning=ExperimentalWarning --test --test-reporter=tap tests/smoke.test.ts",
+    "test:integration": "node --disable-warning=ExperimentalWarning --test --test-reporter=tap tests/rooms.test.ts tests/oracle.test.ts",
     "check": "npm run lint && npm run typecheck && npm run build && npm test",
     "lab": "node lab/run.ts",
     "test:load": "node lab/load.ts",
-    "test:recovery": "node --test tests/recovery.test.ts",
-    "recover": "node lab/recover.ts"
+    "test:recovery": "node --test --test-reporter=tap tests/recovery.test.ts",
+    "recover": "node lab/recover.ts",
+    "repair": "node lab/repair.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",
