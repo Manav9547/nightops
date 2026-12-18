@@ -11,7 +11,11 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc",
     "test": "node --disable-warning=ExperimentalWarning --test \"tests/*.test.ts\"",
-    "check": "npm run lint && npm run typecheck && npm run build && npm test"
+    "test:smoke": "node --disable-warning=ExperimentalWarning --test tests/smoke.test.ts",
+    "test:integration": "node --disable-warning=ExperimentalWarning --test tests/rooms.test.ts tests/oracle.test.ts",
+    "check": "npm run lint && npm run typecheck && npm run build && npm test",
+    "lab": "node lab/run.ts",
+    "test:load": "node lab/load.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",

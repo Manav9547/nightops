@@ -18,3 +18,4 @@ Each phase depends on the preceding merge. Use solo/pN-name, a reviewed diff, lo
 Use each development PR for its checked SHA and CI log. CI exercises controlled inputs. Only audited live runs qualify for submission. Account onboarding, a passing Sonar gate, uninterrupted work, recording and submission require independent receipts.
 
 - P1 · Tirion scaffold, configuration and SQLite checks. See the foundation PR for the clean build.
+- P2 · Boundary oracle failed twice on the isolated mutation and passed after reset. HTTP load trial completed locally with two users.
