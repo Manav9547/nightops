@@ -22,7 +22,8 @@
     "doctor": "node src/cli.ts doctor",
     "shift": "node src/cli.ts shift",
     "report": "node src/cli.ts report",
-    "resume": "node src/cli.ts resume"
+    "resume": "node src/cli.ts resume",
+    "audit": "node src/cli.ts audit"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",

@@ -202,6 +202,7 @@ function docker(
 async function run(
   stage: keyof typeof commands,
   source: string,
+  image: string,
 ): Promise<{ output: string; code: number }> {
   const name = `nightops-repair-${randomUUID()}`;
   try {
@@ -244,7 +245,7 @@ async function run(
         "NODE_NO_WARNINGS=1",
         "--entrypoint",
         "/bin/sh",
-        "nightops-runner:local",
+        image,
         "-c",
         commands[stage],
       ],
@@ -271,18 +272,26 @@ export async function verify(before: string, after: string): Promise<void> {
 
 export async function verifyIsolated(before: string, after: string) {
   checkPatch(before, after);
-  const first = await run("oracle", before);
+  const inspect = await docker(
+    ["image", "inspect", "nightops-runner:local", "--format", "{{.Id}}"],
+    "",
+    15000,
+  );
+  const image = inspect.output.trim();
+  if (inspect.code !== 0 || !/^sha256:[0-9a-f]{64}$/.test(image))
+    reject("unavailable verifier image");
+  const first = await run("oracle", before, image);
   const failures = parseOracle(first.output, first.code);
   if (!failures.length) reject("baseline oracle must actually fail");
-  const second = await run("oracle", before);
+  const second = await run("oracle", before, image);
   if (JSON.stringify(parseOracle(second.output, second.code)) !== JSON.stringify(failures))
     reject("unstable baseline failures");
   for (let round = 0; round < 2; round++) {
-    const result = await run("oracle", after);
+    const result = await run("oracle", after, image);
     if (parseOracle(result.output, result.code).length) reject("candidate oracle failed");
   }
   for (const stage of ["check", "smoke"] as const) {
-    const result = await run(stage, after);
+    const result = await run(stage, after, image);
     const required =
       stage === "check"
         ? ["> biome lint .", "> tsc --noEmit", "> tsc", "TAP version 13"]

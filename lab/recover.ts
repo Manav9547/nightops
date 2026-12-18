@@ -5,6 +5,11 @@ import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { Ledger, hash } from "../src/ledger.ts";
 import { exercise, mutate, target } from "./boundary.ts";
+import { join } from "node:path";
+import { adviser } from "../src/shift.ts";
+import { checkPatch, verifyIsolated } from "../src/repair.ts";
+import { propose } from "../src/worker.ts";
+import { exportRun } from "../src/report.ts";
 import { runTeam } from "../src/team.ts";
 
 const { values } = parseArgs({
@@ -12,6 +17,7 @@ const { values } = parseArgs({
     "run-id": { type: "string" },
     root: { type: "string" },
     resume: { type: "boolean" },
+    tirion: { type: "boolean" },
     "stop-after": { type: "string" },
   },
 });
@@ -23,7 +29,7 @@ const ledger = new Ledger(values.root ?? ".nightops", {
   revision:
     process.env.NIGHTOPS_IMAGE_SHA ??
     execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
-  configHash: hash(source + readFileSync("nightops.json", "utf8")),
+  configHash: hash(String(Boolean(values.tirion)) + source + readFileSync("nightops.json", "utf8")),
   started: new Date().toISOString(),
 });
 async function roleWork(role: string) {
@@ -32,15 +38,27 @@ async function roleWork(role: string) {
     const one = exercise(mutate(source));
     assert.ok(!one.passed);
     assert.deepEqual(one, exercise(mutate(source)));
+    console.log("Matched twice:", one.failures.join(", "));
     return JSON.stringify(one.failures);
   }
   if (role === "Engineer") {
-    ledger.save("candidate", source);
-    return hash(source);
+    const broken = mutate(source);
+    const after = values.tirion
+      ? await propose(broken, ledger.read<string>("done:Detective") ?? "")
+      : source;
+    const digest = checkPatch(broken, after);
+    ledger.save("candidate", after);
+    console.log(values.tirion ? "Tirion proposal" : "Controlled restoration", digest);
+    return digest;
   }
   if (role === "Inspector") {
     const saved = ledger.read<string>("candidate");
     assert.ok(saved && hash(saved) === ledger.read("done:Engineer"), "Missing or changed patch");
+    console.log("Verifying", hash(saved));
+    if (values.tirion) {
+      await verifyIsolated(mutate(source), saved);
+      return "Docker verification passed";
+    }
     assert.ok(exercise(saved).passed);
     return "Protected oracle passed on controlled restoration";
   }
@@ -57,7 +75,16 @@ try {
     Boolean(values.resume),
     "Use --resume with the original run ID",
   );
-  if (checkpoint) ledger.event("control", "resume", "resumed");
+  if (checkpoint) {
+    console.log("Resuming", ledger.read("execution"), "next", checkpoint.nextNodeIds);
+    ledger.event("control", "resume", "resumed");
+  } else
+    ledger.event(
+      "control",
+      "start",
+      "lab",
+      values.tirion ? "Tirion + Docker" : "Controlled restoration",
+    );
   const act = async (role: string) => {
     if (
       values["stop-after"] ===
@@ -68,17 +95,21 @@ try {
       await new Promise(() => setInterval(() => {}, 10000));
     }
     console.log(role);
-    return ledger.step(role, role, () => roleWork(role));
+    const fact = await ledger.step(role, role, () => roleWork(role));
+    ledger.event(role, "evidence", "passed", fact, 0, hash(fact));
+    return fact;
   };
   const result = await runTeam({
     input: "boundary",
-    provider: {
-      id: "controlled",
-      supports: ["text"],
-      async generate() {
-        return { content: "Controlled lab advisory only." };
-      },
-    },
+    provider: values.tirion
+      ? adviser(ledger, true)
+      : {
+          id: "controlled",
+          supports: ["text"],
+          async generate() {
+            return { content: "Controlled lab advisory only." };
+          },
+        },
     runRole: act,
     ...(checkpoint ? { checkpoint } : {}),
     async onCheckpoint(execution, cp) {
@@ -90,6 +121,13 @@ try {
   });
   assert.equal(result.status, "succeeded");
   ledger.save("finished", true);
+  ledger.event("control", "finish", "stopped", "No publication");
+  exportRun(join(values.root ?? ".nightops", "lab", id, "report"), ledger.meta, ledger.events());
+  console.log(
+    "Verified ·",
+    ledger.events().filter((e) => e.outcome === "completed" && e.action !== "advisory").length,
+    "role receipts · 0 remote writes",
+  );
   console.log(JSON.stringify(ledger.meta));
 } finally {
   ledger.close();

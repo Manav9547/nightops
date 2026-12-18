@@ -8,6 +8,7 @@ import { Ledger, hash, type Mode } from "./ledger.ts";
 import { observe, Outage, type Snapshot } from "./observe.ts";
 import { ask, propose } from "./worker.ts";
 import { reconcile, release } from "./github.ts";
+import { patrol } from "./patrol.ts";
 import { runTeam, type TeamRole } from "./team.ts";
 import { exportRun } from "./report.ts";
 import { checkPatch } from "./repair.ts";
@@ -50,7 +51,7 @@ function preflight(revision: string) {
     throw Error("Rebuild verifier at HEAD");
 }
 
-function adviser(db: Ledger, live: boolean): ModelProvider {
+export function adviser(db: Ledger, live: boolean): ModelProvider {
   return {
     id: live ? "tirion-readonly" : "controlled-dry",
     supports: ["text"],
@@ -61,6 +62,7 @@ function adviser(db: Ledger, live: boolean): ModelProvider {
         .join("\n")
         .slice(-2500);
       const key = "advice:" + hash(data);
+      const began = performance.now();
       let content = db.read<string>(key);
       if (!content) {
         const count = db.read<number>("calls") ?? 0;
@@ -71,7 +73,14 @@ function adviser(db: Ledger, live: boolean): ModelProvider {
             data,
         );
         db.save(key, content.slice(0, 500));
-        db.event("Omega", "advisory", "completed", "Tirion read-only review", 0, hash(content));
+        db.event(
+          "Omega",
+          "advisory",
+          "completed",
+          "Tirion · " + content.slice(0, 350),
+          performance.now() - began,
+          hash(content),
+        );
       }
       return { content };
     },
@@ -151,7 +160,27 @@ async function processSnapshot(db: Ledger, s: Snapshot, settings: Settings) {
           preflight(s.sha);
           const candidate = db.read<string>("patch:" + previous);
           if (!candidate) throw Error("Missing candidate");
-          const receipt = await release(db, incident.id, candidate);
+          let receipt: Awaited<ReturnType<typeof release>>;
+          try {
+            receipt = await release(db, incident.id, candidate);
+          } catch (error) {
+            if (!(error instanceof Error) || !error.message.startsWith("Repair rejected:"))
+              throw error;
+            db.atomic(() => {
+              db.save("blocked:" + hash(candidate), true);
+              db.save("failed:" + previous, true);
+              db.save("reject:" + incident.id, "Regression checks rejected this candidate");
+              db.event(
+                "Inspector",
+                "verification",
+                "rejected",
+                "Check failure. Manual review required.",
+                0,
+                hash(candidate),
+              );
+            });
+            return "Validation rejected. No publication.";
+          }
           db.save("pending", receipt);
           db.event(
             "Publisher",
@@ -182,6 +211,7 @@ async function processSnapshot(db: Ledger, s: Snapshot, settings: Settings) {
   });
   if (result.status !== "succeeded") throw Error("Incomplete Omega handoff");
   db.save("completed:" + fingerprint, result.output);
+  db.event("Omega", "workflow", "completed", result.id, 0, hash(JSON.stringify(result.output)));
   db.event("Reporter", "handover", "completed", db.read<string>("done:" + key + ":Reporter") ?? "");
 }
 
@@ -196,7 +226,15 @@ export async function shift(settings: Settings, resume = false) {
   )
     throw Error("Unsafe settings");
   const revision = git("rev-parse", "HEAD");
-  if (settings.write) preflight(revision);
+  if (settings.write) {
+    if (
+      !process.env.GITHUB_READ_TOKEN ||
+      !process.env.GITHUB_PUBLISH_TOKEN ||
+      process.env.GITHUB_READ_TOKEN === process.env.GITHUB_PUBLISH_TOKEN
+    )
+      throw Error("Separate read and publish credentials required");
+    preflight(revision);
+  }
   const db = new Ledger(root, {
     id,
     mode,
@@ -211,7 +249,15 @@ export async function shift(settings: Settings, resume = false) {
     if (Boolean(db.read("settings")) !== resume || db.read("finished"))
       throw Error("Check run ID and resume mode");
     db.save("settings", settings);
-    db.event("Omega", resume ? "resume" : "start", mode, revision);
+    db.event(
+      "Omega",
+      resume ? "resume" : "start",
+      mode,
+      revision,
+      0,
+      "",
+      resume ? new Date().toISOString() : db.meta.started,
+    );
     let nextProbe = start;
     console.log(mode, id, revision);
     do {
@@ -234,15 +280,26 @@ export async function shift(settings: Settings, resume = false) {
           );
           nextProbe = tick + 1800000;
         }
-        const s = await observe(cfg);
+        const { snapshot: s, execution } = await patrol(() => observe(cfg));
+        db.save("patrol:" + execution, s);
+        const ciSeen = s.ci !== "missing" && s.ci !== "pending";
         db.event(
           "Sentinel",
           "scan",
-          ["OK", "ERROR"].includes(s.gate) ? "observed" : "degraded",
-          `${s.sha} · CI ${s.ci} · Sonar ${s.gate} · ${s.findings.length} findings`,
+          ciSeen ? "observed" : "pending",
+          `${s.sha} · CI ${s.ci} · Sonar ${s.gate} · ${s.findings.length} findings · Omega ${execution}`,
           performance.now() - tick,
           hash(JSON.stringify(s)),
         );
+        db.event(
+          "Sentinel",
+          "sonar",
+          s.gate === "OK" ? "passed" : s.gate === "ERROR" ? "failed" : "degraded",
+          s.gate + " · " + s.sha,
+          0,
+          hash(s.gate + s.sha),
+        );
+        if (s.ci !== "success") db.event("Sentinel", "ci", s.ci, s.sha);
         for (const finding of s.findings) {
           if (!db.read("seen:" + finding.id)) {
             db.save("seen:" + finding.id, true);
@@ -258,7 +315,7 @@ export async function shift(settings: Settings, resume = false) {
       } catch (error) {
         const detail =
           error instanceof Outage ? error.message : error instanceof Error ? error.name : "unknown";
-        db.event("Omega", "scan", "degraded", detail, performance.now() - tick);
+        db.event("Omega", "outage", "degraded", detail, performance.now() - tick);
         if (error instanceof Outage) pause = Math.max(interval, error.wait * 1000);
       }
       exportNow();
