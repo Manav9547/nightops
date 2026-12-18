@@ -15,7 +15,9 @@
     "test:integration": "node --disable-warning=ExperimentalWarning --test tests/rooms.test.ts tests/oracle.test.ts",
     "check": "npm run lint && npm run typecheck && npm run build && npm test",
     "lab": "node lab/run.ts",
-    "test:load": "node lab/load.ts"
+    "test:load": "node lab/load.ts",
+    "test:recovery": "node --test tests/recovery.test.ts",
+    "recover": "node lab/recover.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",
