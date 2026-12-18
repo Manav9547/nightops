@@ -1,0 +1,20 @@
+# NightOps • delivery plan
+
+Each phase depends on the preceding merge. Use solo/pN-name, a reviewed diff, local checks and GitHub CI. Revert a development merge with a new PR. Never auto-merge repair branches.
+
+| Phase | Budget | Exit test |
+|---|---:|---|
+| 1 foundation | 2h | Clean TypeScript install, invalid scopes rejected |
+| 2 lab | 3h | Exercise the HTTP service, transaction rollback, adjacency mutation and protected oracle |
+| 3 omega | 4h | Recover a persisted Omega handoff in a different process |
+| 4 repair | 4h | Reproduce twice, isolate the worker, enforce the diff and verify independently |
+| 5 publish | 4h | Recover lost remote responses and require same-revision CI and Sonar |
+| 6 shift | 3h | Monitor and export a human handover, reject inadequate evidence |
+| 7 verify | 4h | Exercise failures, timing, escalation and recovery |
+| 8 submit | 3h | Clean clone walkthrough, judge commands, evidence status |
+
+## Evidence ledger
+
+Use each development PR for its checked SHA and CI log. CI exercises controlled inputs. Only audited live runs qualify for submission. Account onboarding, a passing Sonar gate, uninterrupted work, recording and submission require independent receipts.
+
+- P1 · Tirion scaffold, configuration and SQLite checks. See the foundation PR for the clean build.

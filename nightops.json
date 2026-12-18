@@ -1,0 +1,11 @@
+{
+  "repo": "Manav9547/nightops",
+  "base": "main",
+  "workflow": "ci.yml",
+  "sonarKey": "Manav9547_nightops",
+  "editableRoot": "examples/rooms/src/",
+  "maxFiles": 3,
+  "maxLines": 100,
+  "maxAttempts": 3,
+  "maxShiftAttempts": 10
+}
