@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.env*
+!.env.example
+.nightops/
+.omega/
+.tirion/
+*.sqlite*
+*.log
+*.pem
+*.key
+.DS_Store
