@@ -1,0 +1,81 @@
+import { parseArgs } from "node:util";
+import { randomUUID } from "node:crypto";
+import { spawnSync } from "node:child_process";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { shift, duration, type Settings } from "./shift.ts";
+import { loadConfig } from "./config.ts";
+import { observe } from "./observe.ts";
+import { exportRun } from "./report.ts";
+import { hash, type Meta, type Receipt } from "./ledger.ts";
+
+const [command, ...args] = process.argv.slice(2);
+const { values: v } = parseArgs({
+  args,
+  options: {
+    mode: { type: "string" },
+    "run-id": { type: "string" },
+    duration: { type: "string" },
+    interval: { type: "string" },
+    once: { type: "boolean" },
+    write: { type: "boolean" },
+  },
+});
+const mode = v.mode ?? "dry-run";
+if (mode !== "live" && mode !== "dry-run") throw Error("Expected live or dry-run");
+const id = v["run-id"] ?? randomUUID();
+if (!/^[a-zA-Z0-9-]{1,80}$/.test(id)) throw Error("Invalid run ID");
+const dir = join(".nightops", mode, id);
+
+if (command === "shift") {
+  if (v.once && v.duration) throw Error("Choose once or duration");
+  await shift({
+    id,
+    mode,
+    duration: v.duration ? duration(v.duration) : 0,
+    interval: duration(v.interval ?? "5m"),
+    write: v.write ?? false,
+  });
+} else if (command === "doctor") {
+  for (const [bin, arg] of [
+    ["git", "--version"],
+    ["docker", "info"],
+    ["tirion", "--version"],
+  ] as const) {
+    const proc = spawnSync(bin, [arg], { encoding: "utf8", timeout: 20000 });
+    console.log(bin, proc.status === 0 ? "available" : "unavailable");
+    if (proc.status !== 0) process.exitCode = 1;
+  }
+  try {
+    const current = await observe(loadConfig());
+    console.log(current);
+    if (!["OK", "ERROR"].includes(current.gate)) process.exitCode = 1;
+  } catch (error) {
+    console.log(error instanceof Error ? error.message : "Observation unavailable");
+    process.exitCode = 1;
+  }
+} else if (command === "resume" || command === "report") {
+  if (!v["run-id"]) throw Error("Supply --run-id");
+  const db = new DatabaseSync(join(dir, "run.sqlite"), { readOnly: true });
+  function fact<T>(key: string): T {
+    const row = db.prepare("SELECT value,digest FROM facts WHERE k=?").get(key);
+    if (!row || typeof row.value !== "string" || hash(row.value) !== row.digest)
+      throw Error("Corrupt metadata");
+    return JSON.parse(row.value);
+  }
+  const settings = fact<Settings>("settings");
+  const meta = fact<Meta>("meta");
+  if (settings.mode !== mode || settings.id !== id || meta.mode !== mode || meta.id !== id)
+    throw Error("Wrong run");
+  if (command === "report")
+    exportRun(
+      join(dir, "report"),
+      meta,
+      db.prepare("SELECT * FROM events ORDER BY seq").all() as unknown as Receipt[],
+    );
+  db.close();
+  if (command === "resume") await shift(settings, true);
+} else
+  console.log(
+    "NightOps · doctor | shift [--mode dry-run|live] [--once | --duration 7h] [--interval 5m] [--write] | report | resume --run-id ID",
+  );
