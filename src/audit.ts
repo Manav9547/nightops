@@ -20,7 +20,11 @@ export function audit(dir: string): string[] {
   const problems: string[] = [];
   try {
     const manifest: unknown = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
-    if (!object(manifest) || !isDeepStrictEqual(Object.keys(manifest).sort(), [...names].sort()))
+    if (
+      !object(manifest) ||
+      Object.keys(manifest).length !== names.length ||
+      !names.every((name) => Object.hasOwn(manifest, name))
+    )
       return ["Invalid manifest names"];
     const files: Record<string, string> = {};
     for (const name of names) {

@@ -1,4 +1,6 @@
 import { execFileSync } from "node:child_process";
+import { resolveExecutable } from "./executable.ts";
+import { runId } from "./run-id.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 import { join } from "node:path";
@@ -15,7 +17,8 @@ import { checkPatch } from "./repair.ts";
 import { exercise, target } from "../lab/boundary.ts";
 
 const root = ".nightops";
-const git = (...args: string[]) => execFileSync("git", args, { encoding: "utf8" }).trim();
+const git = (...args: string[]) =>
+  execFileSync(resolveExecutable("git"), args, { encoding: "utf8" }).trim();
 const paused = () => existsSync(join(root, "PAUSE"));
 export function duration(value: string) {
   const match = /^([1-9]\d*)([smh])$/.exec(value);
@@ -43,7 +46,7 @@ function preflight(revision: string) {
   if (git("remote", "get-url", "origin") !== "https://github.com/" + config.repo + ".git")
     throw Error("Unapproved remote");
   const image = execFileSync(
-    "docker",
+    resolveExecutable("docker"),
     ["image", "inspect", "nightops-runner:local", "--format", "{{json .Config.Env}}"],
     { encoding: "utf8", timeout: 15000 },
   );
@@ -217,7 +220,8 @@ async function processSnapshot(db: Ledger, s: Snapshot, settings: Settings) {
 
 export async function shift(settings: Settings, resume = false) {
   const cfg = loadConfig();
-  const { mode, id, interval } = settings;
+  const { mode, interval } = settings;
+  const id = runId(settings.id);
   if (
     mode === "lab" ||
     interval < 60000 ||

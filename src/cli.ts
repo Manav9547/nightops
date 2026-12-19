@@ -1,4 +1,6 @@
 import { audit } from "./audit.ts";
+import { existingRun, runId } from "./run-id.ts";
+import { resolveExecutable } from "./executable.ts";
 import { parseArgs } from "node:util";
 import { randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
@@ -24,9 +26,7 @@ const { values: v } = parseArgs({
 });
 const mode = v.mode ?? "dry-run";
 if (mode !== "live" && mode !== "dry-run") throw Error("Expected live or dry-run");
-const id = v["run-id"] ?? randomUUID();
-if (!/^[a-zA-Z0-9-]{1,80}$/.test(id)) throw Error("Invalid run ID");
-const dir = join(".nightops", mode, id);
+const id = runId(v["run-id"] ?? randomUUID());
 
 if (command === "shift") {
   if (v.once && v.duration) throw Error("Choose once or duration");
@@ -43,9 +43,19 @@ if (command === "shift") {
     ["docker", "info"],
     ["tirion", "--version"],
   ] as const) {
-    const proc = spawnSync(bin, [arg], { encoding: "utf8", timeout: 20000 });
-    console.log(bin, proc.status === 0 ? "available" : "unavailable");
-    if (proc.status !== 0) process.exitCode = 1;
+    let available = false;
+    try {
+      const proc = spawnSync(resolveExecutable(bin), [arg], {
+        shell: false,
+        encoding: "utf8",
+        timeout: 20000,
+      });
+      available = proc.status === 0;
+    } catch {
+      // Missing or untrusted executables are unavailable, not a doctor crash.
+    }
+    console.log(bin, available ? "available" : "unavailable");
+    if (!available) process.exitCode = 1;
   }
   try {
     const current = await observe(loadConfig());
@@ -57,7 +67,7 @@ if (command === "shift") {
   }
 } else if (command === "audit") {
   if (!v["run-id"]) throw Error("Supply --run-id");
-  const issues = audit(join(dir, "report"));
+  const issues = audit(join(existingRun(mode, id), "report"));
   if (issues.length) {
     console.error(issues.join("\n"));
     process.exitCode = 1;
@@ -67,6 +77,7 @@ if (command === "shift") {
     );
 } else if (command === "resume" || command === "report") {
   if (!v["run-id"]) throw Error("Supply --run-id");
+  const dir = existingRun(mode, id);
   const db = new DatabaseSync(join(dir, "run.sqlite"), { readOnly: true });
   function fact<T>(key: string): T {
     const row = db.prepare("SELECT value,digest FROM facts WHERE k=?").get(key);

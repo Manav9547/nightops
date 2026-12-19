@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { resolveExecutable } from "./executable.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 
@@ -50,9 +51,10 @@ export function checkPatch(before: string, after: string): string {
   if (a.length + b.length - 2 * (previous[b.length] ?? 0) > 100) reject("line budget exceeded");
   // Keep the complete static import surface byte-for-byte. Reject alternate loaders,
   // escapes and ambient capabilities conservatively, even inside comments/strings.
-  const imports = (source: string) => source.match(/^import\s+[^;]+;/gm) ?? [];
+  const staticImport = /^import(?=\s)[^;]+;/gm;
+  const imports = (source: string) => source.match(staticImport) ?? [];
   if (JSON.stringify(imports(before)) !== JSON.stringify(imports(after))) reject("changed imports");
-  const body = after.replace(/^import\s+[^;]+;/gm, "");
+  const body = after.replace(staticImport, "");
   if (/\b(?:import|require)\b|\bexport\s*\*|\bexport\s*\{[^}]*\}\s*from\b/u.test(body))
     reject("new dependencies");
   if (
@@ -156,7 +158,7 @@ function docker(
   timeout: number,
 ): Promise<{ output: string; code: number }> {
   return new Promise((resolve, rejectPromise) => {
-    const child = spawn("docker", args, {
+    const child = spawn(resolveExecutable("docker"), args, {
       shell: false,
       env: {
         PATH: process.env.PATH,

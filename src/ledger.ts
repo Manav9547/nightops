@@ -3,6 +3,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
 import { strict as assert } from "node:assert";
+import { runId } from "./run-id.ts";
 
 export const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 export type Mode = "lab" | "dry-run" | "live";
@@ -30,8 +31,8 @@ export class Ledger {
   readonly meta: Meta;
 
   constructor(root: string, meta: Meta) {
-    assert.match(meta.id, /^[a-zA-Z0-9-]{1,80}$/);
-    const dir = join(root, meta.mode, meta.id);
+    const id = runId(meta.id);
+    const dir = join(root, meta.mode, id);
     mkdirSync(dir, { recursive: true });
     let opened: DatabaseSync | undefined;
     this.lease = new DatabaseSync(join(root, "lease.sqlite"));

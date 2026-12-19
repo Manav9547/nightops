@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { resolveExecutable } from "./executable.ts";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -38,7 +39,7 @@ export async function ask(prompt: string) {
   try {
     return await new Promise<string>((resolve, reject) => {
       const child = spawn(
-        "tirion",
+        resolveExecutable("tirion"),
         [
           "--mode",
           "ask",
