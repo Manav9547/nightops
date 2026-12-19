@@ -1,5 +1,5 @@
 import { audit } from "./audit.ts";
-import { runId } from "./run-id.ts";
+import { existingRun, runId } from "./run-id.ts";
 import { resolveExecutable } from "./executable.ts";
 import { parseArgs } from "node:util";
 import { randomUUID } from "node:crypto";
@@ -27,7 +27,6 @@ const { values: v } = parseArgs({
 const mode = v.mode ?? "dry-run";
 if (mode !== "live" && mode !== "dry-run") throw Error("Expected live or dry-run");
 const id = runId(v["run-id"] ?? randomUUID());
-const dir = join(".nightops", mode, id);
 
 if (command === "shift") {
   if (v.once && v.duration) throw Error("Choose once or duration");
@@ -68,7 +67,7 @@ if (command === "shift") {
   }
 } else if (command === "audit") {
   if (!v["run-id"]) throw Error("Supply --run-id");
-  const issues = audit(join(dir, "report"));
+  const issues = audit(join(existingRun(mode, id), "report"));
   if (issues.length) {
     console.error(issues.join("\n"));
     process.exitCode = 1;
@@ -78,6 +77,7 @@ if (command === "shift") {
     );
 } else if (command === "resume" || command === "report") {
   if (!v["run-id"]) throw Error("Supply --run-id");
+  const dir = existingRun(mode, id);
   const db = new DatabaseSync(join(dir, "run.sqlite"), { readOnly: true });
   function fact<T>(key: string): T {
     const row = db.prepare("SELECT value,digest FROM facts WHERE k=?").get(key);
