@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import {
+  accessSync,
+  constants,
   chmodSync,
   mkdirSync,
   mkdtempSync,
   realpathSync,
   rmSync,
   symlinkSync,
+  unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -22,10 +25,21 @@ function fixture(t: { after: (cleanup: () => void) => void }) {
   const installed = join(root, "custom-tools");
   mkdirSync(cwd);
   mkdirSync(installed);
-  const executable = (dir: string, tool = "git") => {
+  const executable = (dir: string, tool: Parameters<typeof resolveExecutable>[0] = "git") => {
     const path = join(dir, filename(tool));
     writeFileSync(path, "fixture only; never executed");
     chmodSync(path, 0o700);
+    // Docker's noexec tmpfs denies X_OK even after chmod. In that case
+    // check rejection, then exercise the positive path via a trusted binary.
+    if (dir === installed) {
+      try {
+        accessSync(path, constants.X_OK);
+      } catch {
+        assert.throws(() => resolveExecutable(tool, installed, cwd), /unavailable/);
+        unlinkSync(path);
+        symlinkSync(process.execPath, path);
+      }
+    }
     return realpathSync(path);
   };
   return { root, cwd, installed, executable };
@@ -43,7 +57,7 @@ test("resolver skips empty, relative, cwd and node_modules shadows for custom in
   for (const entry of ["", ".", "relative/bin", cwd, modules]) {
     assert.throws(() => resolveExecutable("git", entry, cwd), /unavailable/);
   }
-  for (const tool of ["docker", "tirion"] as const) {
+  for (const tool of ["docker", "tirion", "gh"] as const) {
     const expectedTool = executable(installed, tool);
     assert.equal(resolveExecutable(tool, installed, cwd), expectedTool);
   }

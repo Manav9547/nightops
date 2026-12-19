@@ -18,10 +18,11 @@ export async function publish(
   base: string,
   sha: string,
   incident: string,
+  type: "rooms" | "transport" = "rooms",
 ): Promise<number> {
   if (!fullSha.test(base) || !fullSha.test(sha)) refuse("invalid full SHA");
   if (!/^[0-9a-f]{64}$/u.test(incident)) refuse("invalid incident");
-  const branch = `nightops/fix-${incident}`;
+  const branch = `nightops/fix-${type === "transport" ? "http-" : ""}${incident}`;
   const marker = `<!-- nightops:incident:${incident} -->`;
   const refs = async (required: boolean) => {
     if ((await remote.base()) !== base) refuse("main moved");

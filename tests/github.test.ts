@@ -39,16 +39,20 @@ test("Publisher stops on auth failure", async (t) => {
 test("only a successful SonarCloud app check at the PR head unlocks review", async (t) => {
   const sha = "a".repeat(40);
   const base = { sha: "b".repeat(40) };
-  const head = { sha, repo: { full_name: "Manav9547/nightops" } };
+  const head = { sha, ref: "nightops/fix-test", repo: { full_name: "Manav9547/nightops" } };
   const pull = { number: 7, head, base: { ...base, ref: "main" }, state: "open", body: null };
   const run = {
     head_sha: sha,
+    check_suite_id: 7,
+    head_branch: head.ref,
+    head_repository: head.repo,
     event: "pull_request",
     conclusion: "success",
     pull_requests: [pull],
   };
   const ci = {
     head_sha: sha,
+    check_suite: { id: 7 },
     name: "check",
     app: { slug: "github-actions" },
     conclusion: "success",
@@ -64,6 +68,14 @@ test("only a successful SonarCloud app check at the PR head unlocks review", asy
   });
   const status = () => reconcile(7, sha, base.sha);
   assert.equal(await status(), "reviewable");
+  run.pull_requests = [];
+  assert.equal(await status(), "reviewable");
+  checks = [{ ...ci, check_suite: { id: 8 } }, sonar];
+  assert.equal(await status(), "pending");
+  checks = [ci, sonar];
+  run.head_branch = "untrusted";
+  assert.equal(await status(), "pending");
+  run.head_branch = head.ref;
   for (const invalid of [
     { conclusion: "neutral" },
     { head_sha: base.sha },
