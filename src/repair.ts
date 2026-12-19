@@ -3,6 +3,8 @@ import { resolveExecutable } from "./executable.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 
+import { classify, parseTransport, transportCandidate } from "../lab/transport.ts";
+
 const target = "examples/rooms/src/rooms.ts";
 const maxBytes = 64 * 1024;
 const inventory = [
@@ -145,8 +147,12 @@ export function parseOracle(output: string, exitCode: number): string[] {
 
 // No source, paths, environment values or user arguments are interpolated into commands.
 const setup =
-  "set -eu; mkdir /tmp/job; cd /tmp/job; cp -R /app/*.json /app/src /app/tests /app/lab /app/examples .; ln -s /app/node_modules node_modules; test -f examples/rooms/src/rooms.ts; test ! -L examples/rooms/src/rooms.ts; cat > examples/rooms/src/rooms.ts; ";
+  "set -eu; mkdir /tmp/job; cd /tmp/job; cp -R /app/*.json /app/src /app/tests /app/lab /app/examples .; chmod -R u+rwX examples; ln -s /app/node_modules node_modules; test -f examples/rooms/src/rooms.ts; test ! -L examples/rooms/src/rooms.ts; cat > examples/rooms/src/rooms.ts; ";
+const httpSetup = setup.replaceAll("examples/rooms/src/rooms.ts", "examples/rooms/src/http.ts");
 const commands = {
+  transport: httpSetup + "exec node lab/transport-oracle.ts",
+  transportCheck: httpSetup + "exec npm run check 2>&1",
+  transportSmoke: httpSetup + "exec npm run test:smoke 2>&1",
   oracle: `${setup}exec node --test --test-reporter=tap tests/oracle.test.ts`,
   check: `${setup}exec npm run check 2>&1`,
   smoke: `${setup}exec npm run test:smoke 2>&1`,
@@ -274,6 +280,12 @@ export async function verify(before: string, after: string): Promise<void> {
 
 export async function verifyIsolated(before: string, after: string) {
   checkPatch(before, after);
+  const image = await verifierImage();
+  await verifyOracles(before, after, image);
+  await verifyChecks(after, image, false);
+}
+
+async function verifierImage() {
   const inspect = await docker(
     ["image", "inspect", "nightops-runner:local", "--format", "{{.Id}}"],
     "",
@@ -282,6 +294,10 @@ export async function verifyIsolated(before: string, after: string) {
   const image = inspect.output.trim();
   if (inspect.code !== 0 || !/^sha256:[0-9a-f]{64}$/.test(image))
     reject("unavailable verifier image");
+  return image;
+}
+
+async function verifyOracles(before: string, after: string, image: string) {
   const first = await run("oracle", before, image);
   const failures = parseOracle(first.output, first.code);
   if (!failures.length) reject("baseline oracle must actually fail");
@@ -292,8 +308,12 @@ export async function verifyIsolated(before: string, after: string) {
     const result = await run("oracle", after, image);
     if (parseOracle(result.output, result.code).length) reject("candidate oracle failed");
   }
+}
+
+async function verifyChecks(after: string, image: string, transport: boolean) {
   for (const stage of ["check", "smoke"] as const) {
-    const result = await run(stage, after, image);
+    const suite = stage === "check" ? "transportCheck" : "transportSmoke";
+    const result = await run(transport ? suite : stage, after, image);
     const required =
       stage === "check"
         ? ["> biome lint .", "> tsc --noEmit", "> tsc", "TAP version 13"]
@@ -312,4 +332,30 @@ export async function verifyIsolated(before: string, after: string) {
       reject(`${stage} failed or missing test output`);
     }
   }
+}
+
+/** Re-read the protected HTTP source. The model supplies a single edit, never a shell command or path. */
+export async function verifyTransport(reply: string, revision: string) {
+  const before = readFileSync(new URL("../examples/rooms/src/http.ts", import.meta.url), "utf8");
+  const after = transportCandidate(before, reply);
+  const image = await verifierImage();
+  const metadata = await docker(
+    ["image", "inspect", image, "--format", "{{json .Config.Env}}"],
+    "",
+    15000,
+  );
+  if (
+    metadata.code !== 0 ||
+    !JSON.parse(metadata.output).includes("NIGHTOPS_IMAGE_SHA=" + revision)
+  )
+    reject("verifier revision changed");
+  for (const expected of ["fragmented", "healthy"] as const) {
+    for (let repetition = 0; repetition < 2; repetition++) {
+      const sample = await run("transport", expected === "healthy" ? after : before, image);
+      if (sample.code !== 0 || classify(parseTransport(sample.output)) !== expected)
+        reject("transport reproduction or replay failed");
+    }
+  }
+  await verifyChecks(after, image, true);
+  return { before, after, image };
 }

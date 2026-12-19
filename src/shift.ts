@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { resolveExecutable } from "./executable.ts";
+import { eligible, workTransport } from "./transport-watch.ts";
 import { runId } from "./run-id.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -33,6 +34,7 @@ export type Settings = {
   interval: number;
   duration: number;
   write: boolean;
+  transportDraft?: boolean;
 };
 
 function preflight(revision: string) {
@@ -220,6 +222,45 @@ async function processSnapshot(db: Ledger, s: Snapshot, settings: Settings) {
   db.event("Reporter", "handover", "completed", db.read<string>("done:" + key + ":Reporter") ?? "");
 }
 
+async function inspectPending(db: Ledger, revision: string) {
+  const pending = db.read<{ number: number; commit: string }>("pending");
+  if (!pending || (db.read<number>("next-remote") ?? 0) > Date.now()) return;
+  db.save("next-remote", Date.now() + 900000);
+  const status = await reconcile(pending.number, pending.commit, revision);
+  if (status !== "pending") db.save("next-remote", Date.now() + 1800000);
+  if (status !== db.read("verdict")) {
+    db.event(
+      "Inspector",
+      "remote",
+      status,
+      "PR #" + pending.number + " · " + pending.commit,
+      0,
+      pending.commit,
+    );
+    db.save("verdict", status);
+  }
+}
+
+async function handleSnapshot(db: Ledger, s: Snapshot, settings: Settings) {
+  const revision = db.meta.revision;
+  if (!settings.transportDraft) return processSnapshot(db, s, settings);
+  if (!eligible(s, revision)) {
+    db.event(
+      "Inspector",
+      "transport",
+      "deferred",
+      "Need clean CI and a fresh passing Sonar analysis at the pinned revision",
+    );
+    return;
+  }
+  await workTransport(db, s, adviser(db, true), async () => {
+    const latest = await observe(loadConfig());
+    if (paused() || !eligible(latest, revision) || latest.analysisId !== s.analysisId)
+      throw Error("Checks changed before publication");
+    preflight(revision);
+  });
+}
+
 export async function shift(settings: Settings, resume = false) {
   const cfg = loadConfig();
   const { mode, interval } = settings;
@@ -228,11 +269,15 @@ export async function shift(settings: Settings, resume = false) {
     mode === "lab" ||
     interval < 60000 ||
     interval > 300000 ||
+    (settings.transportDraft && !settings.write) ||
     (settings.write && mode !== "live")
   )
     throw Error("Unsafe settings");
   const revision = git("rev-parse", "HEAD");
-  if (settings.write) {
+  if (settings.transportDraft) {
+    preflight(revision);
+    resolveExecutable("gh");
+  } else if (settings.write) {
     if (
       !process.env.GITHUB_READ_TOKEN ||
       !process.env.GITHUB_PUBLISH_TOKEN ||
@@ -304,7 +349,7 @@ export async function shift(settings: Settings, resume = false) {
           "Sentinel",
           "sonar",
           s.gate === "OK" ? "passed" : s.gate === "ERROR" ? "failed" : "degraded",
-          s.gate + " · " + s.sha,
+          s.gate + " · " + s.sha + (s.analysisId ? " · analysis " + s.analysisId : ""),
           0,
           hash(s.gate + s.sha),
         );
@@ -315,12 +360,8 @@ export async function shift(settings: Settings, resume = false) {
             db.event("Sentinel", "incident-" + finding.id, "observed", finding.ref);
           }
         }
-        const pending = db.read<{ number: number; commit: string }>("pending");
-        if (pending) {
-          const status = await reconcile(pending.number, pending.commit, revision);
-          db.event("Inspector", "remote", status, "PR " + pending.number);
-        }
-        await processSnapshot(db, s, settings);
+        await inspectPending(db, revision);
+        await handleSnapshot(db, s, settings);
       } catch (error) {
         const detail =
           error instanceof Outage ? error.message : error instanceof Error ? error.name : "unknown";

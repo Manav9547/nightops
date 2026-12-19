@@ -121,7 +121,7 @@ Five role tools handle the evidence. Two model-backed reviewers assess diagnosis
 
 - [Clean CI build at the runtime revision](https://github.com/Manav9547/nightops/actions/runs/50399031309) · [Tests and recovery instructions](docs/operations.md)
 - [Recorded Tirion and Docker lab](runs/unplug-01/morning.md) · [Process transcript](runs/unplug-01/terminal.jsonl)
-- Automatic repairs cover reproducible reservation regressions in one existing source file. Sonar issues are collected for human triage. No automatic repair merges or production deployment.
+- Automatic repairs cover reproducible reservation regressions or a [split UTF-8 retry failure](docs/operations.md#transport-diagnostics). Each policy permits a change to one specific source file. Sonar issues are collected for human triage. No automatic repair merges or production deployment.
 
 ## Credits
 

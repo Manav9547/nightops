@@ -10,7 +10,7 @@ const inside = (root: string, path: string) => {
 
 /** Resolve only installed native tools; never use cwd or repository-local PATH entries. */
 export function resolveExecutable(
-  tool: "git" | "docker" | "tirion",
+  tool: "git" | "docker" | "tirion" | "gh",
   path = process.env.PATH ?? "",
   cwd = process.cwd(),
 ): string {

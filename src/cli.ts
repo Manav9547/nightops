@@ -22,6 +22,7 @@ const { values: v } = parseArgs({
     interval: { type: "string" },
     once: { type: "boolean" },
     write: { type: "boolean" },
+    "transport-draft": { type: "boolean" },
   },
 });
 const mode = v.mode ?? "dry-run";
@@ -36,6 +37,7 @@ if (command === "shift") {
     duration: v.duration ? duration(v.duration) : 0,
     interval: duration(v.interval ?? "5m"),
     write: v.write ?? false,
+    ...(v["transport-draft"] ? { transportDraft: true } : {}),
   });
 } else if (command === "doctor") {
   for (const [bin, arg] of [
@@ -96,8 +98,12 @@ if (command === "shift") {
       db.prepare("SELECT * FROM events ORDER BY seq").all() as unknown as Receipt[],
     );
   db.close();
-  if (command === "resume") await shift(settings, true);
+  if (command === "resume") {
+    if (settings.write && (!v.write || !!settings.transportDraft !== !!v["transport-draft"]))
+      throw Error("Repeat original write permissions to resume");
+    await shift(settings, true);
+  }
 } else
   console.log(
-    "NightOps · doctor | shift [--mode dry-run|live] [--once | --duration 7h] [--interval 5m] [--write] | report | audit | resume --run-id ID",
+    "NightOps · doctor | shift [--mode dry-run|live] [--once | --duration 7h] [--interval 5m] [--write [--transport-draft]] | report | audit | resume --run-id ID",
   );
