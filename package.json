@@ -23,6 +23,7 @@
     "shift": "node src/cli.ts shift",
     "report": "node src/cli.ts report",
     "resume": "node src/cli.ts resume",
+    "verify:submission": "node lab/submission.ts",
     "audit": "node src/cli.ts audit"
   },
   "dependencies": {

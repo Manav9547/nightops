@@ -1,0 +1,10 @@
+{
+  "observedAt": "2026-12-19T07:36:44.500Z",
+  "sha": "21bf51490ff6dbd3df9e91cdc0c62005e3ab989a",
+  "ci": "success",
+  "gate": "OK",
+  "findings": [],
+  "scanned": 10,
+  "analysisId": "cb727b53-edb5-444a-8406-bcae59da37ff",
+  "gateUrl": "https://sonarcloud.io/api/qualitygates/project_status?analysisId=cb727b53-edb5-444a-8406-bcae59da37ff"
+}

@@ -2,11 +2,12 @@
 
 ## Install and check
 
-Use a clean Git clone of this repo. Install the Node version in `.nvmrc`, run `npm ci`, then `npm run check`. TypeScript runs directly from source. The build also compiles it into `dist/`. Node provides SQLite.
+Use a clean Git clone of this repo. Put the native Git, Docker and Tirion executables on trusted absolute PATH entries outside the checkout and node_modules. Install the Node version in `.nvmrc`, run `npm ci`, then `npm run check`. TypeScript runs directly from source. The build also compiles it into `dist/`. Node provides SQLite.
 
 | Command | What it checks |
 | --- | --- |
-| `npm run check` | Biome, strict TypeScript, build, all 55 tests at the runtime revision |
+| `npm run check` | Biome, strict TypeScript, build, 69 tests (55 at the overnight revision) |
+| `npm run verify:submission` | Public main checks, overnight evidence, license and Pages files |
 | `npm run test:integration` | SQLite transactions and an independent reservation oracle |
 | `npm run test:smoke` | Loopback HTTP endpoints, validation and competing reservations |
 | `npm run test:load` | Two clients against a private service for 30 seconds, asserts availability p95 below 500 ms |
@@ -43,7 +44,7 @@ Generation failures consume a bounded attempt budget. A failed independent verif
 
 ## Verify the handover
 
-Use `node src/cli.ts report --mode live --run-id night01` to regenerate local exports. Use `node src/cli.ts audit --mode live --run-id night01` for continuity. For a downloaded evidence directory run the following from the repo root.
+Use `node src/cli.ts report --mode live --run-id night01` to regenerate local exports. Use `node src/cli.ts audit --mode live --run-id night01` for continuity. The archived HTML handovers were regenerated with a hash-based content security policy after the run. Only the HTML checksum changed in each manifest. The original receipts, Markdown and summaries are unchanged. For a downloaded evidence directory run the following from the repo root.
 
 ```sh
 node --input-type=module -e "import {audit} from './src/audit.ts'; const issues=audit('runs/night-01'); console.log(issues); process.exitCode=Number(issues.length>0)"

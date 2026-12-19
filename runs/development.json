@@ -97,5 +97,27 @@
     "errors": 0,
     "requestApproval": "fail-on-ask",
     "approvalBypass": false
+  },
+  {
+    "phase": "9",
+    "tool": "Tirion 0.5.0.983",
+    "model": "gpt-6.1-sol",
+    "status": "completed",
+    "exit": "success",
+    "calls": 4,
+    "errors": 0,
+    "requestApproval": "fail-on-ask",
+    "approvalBypass": false
+  },
+  {
+    "phase": "10",
+    "tool": "Tirion 0.5.0.983",
+    "model": "gpt-6.1-sol",
+    "status": "completed",
+    "exit": "success",
+    "calls": 8,
+    "errors": 0,
+    "requestApproval": "fail-on-ask",
+    "approvalBypass": false
   }
 ]
