@@ -8,6 +8,24 @@ The sample is a room reservation service. Two people can reserve the same room b
 
 [Watch the 1m 50s demo](https://manav9547.github.io/nightops/#demo) · [Current main gate](https://sonarcloud.io/dashboard?id=Manav9547_nightops&branch=main) · [Interactive handover](https://manav9547.github.io/nightops/night.html)
 
+## Mission control
+
+[Explore the interactive replay](https://manav9547.github.io/nightops/console/) or start the local control room from a clean clone with Node 24.24.0 and Git.
+
+```sh
+npm ci --ignore-scripts
+npm run dashboard
+```
+
+Open **http://127.0.0.1:4317**. The first launch installs the web dependencies and builds the client. For subsequent launches use `node src/dashboard.ts` until the UI changes.
+
+- **Run scan** checks real GitHub, SonarQube and the local booking contract in dry-run mode. **Start shift** also offers a seven-hour watch and a single live Tirion review. Only the live review uses model quota and requires a configured Tirion CLI.
+- **Recovery lab** runs the controlled booking regression. Click **Interrupt process** when the checkpoint appears, then **Resume at Inspector**. Keep the server running until recovery finishes.
+- Select a character to inspect its receipts. Search or pause the activity feed, inspect individual events or download JSONL. The browser remembers recent jobs for this page session. Refresh reconnects to the server’s current job.
+- The local server accepts only loopback controls and never enables PR publication. GitHub Pages offers recorded replays only. The initial view shows the archived post-import run until a new job starts.
+
+Tirion implemented the console server and ledger notifications. Codex built the React interface using shadcn/ui patterns and Radix primitives, and integrated and tested the controls.
+
 ## Recorded night shift
 
 [Download the demo](https://manav9547.github.io/nightops/NightOps.mp4) · [Morning handover](runs/night-01/morning.md) · [173 event receipts](runs/night-01/events.jsonl) · [Verify the export](docs/operations.md#verify-the-handover)
