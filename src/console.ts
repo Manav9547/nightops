@@ -219,6 +219,31 @@ export function createConsole() {
     });
     target.stderr?.resume();
   }
+  function finish(code: number | null, failed: boolean) {
+    if (state.status === "stopping") {
+      update(state.message === "Interrupting lab." ? "interrupted" : "stopped", "Job stopped.");
+      return;
+    }
+    if (failed || code !== 0 || !state.events.some((e) => e.action === "finish")) {
+      update("failed", "Job failed. Review local receipts.");
+      return;
+    }
+    const latest = state.events.findLast((e) =>
+      ["workflow", "scan", "outage", "pause"].includes(e.action),
+    );
+    if (latest?.action === "pause") {
+      update("stopped", "Paused by the local operator.");
+    } else if (latest?.action === "outage") {
+      update(
+        "failed",
+        state.kind === "live"
+          ? "Review incomplete. Check provider access and Tirion sign-in."
+          : "Observation failed. Check the activity log.",
+      );
+    } else {
+      update("complete", "Job complete.");
+    }
+  }
   function start(kind: Kind, resume = false) {
     if (!resume)
       state = {
@@ -255,15 +280,7 @@ export function createConsole() {
         if (child !== target) return;
         child = undefined;
         clearTimeout(killTimer);
-        if (state.status === "stopping") {
-          update(state.message === "Interrupting lab." ? "interrupted" : "stopped", "Job stopped.");
-        } else {
-          const done = !failed && code === 0 && state.events.some((e) => e.action === "finish");
-          update(
-            done ? "complete" : "failed",
-            done ? "Job complete." : "Job failed. Review local receipts.",
-          );
-        }
+        finish(code, failed);
       });
     } catch {
       child = undefined;
