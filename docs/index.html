@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>NightOps | Overnight engineering report</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;scroll-behavior:smooth}
+body{margin:0;background:#091329;color:#eef4ff;font:17px/1.55 system-ui,sans-serif}
+main,nav,footer{max-width:1190px;margin:auto;padding:0 5%}
+nav,footer,.links,.chapters{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+nav{padding-top:30px}nav b{font-size:22px;letter-spacing:-1px}b svg{vertical-align:middle;margin-right:10px}
+a{color:#80efd1;text-decoration:none}a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible{outline:3px solid #ffbd68;outline-offset:4px}
+.hero{position:relative;isolation:isolate;padding:85px 0 56px}
+.sky{position:absolute;z-index:-1;right:0;top:22px;width:55%;height:93%;mask-image:linear-gradient(to right,transparent,#000 60%)}
+h1,h2{letter-spacing:-.045em;line-height:1.06;margin:15px 0 22px}h1{font-size:clamp(48px,6.2vw,84px)}h2{font-size:clamp(32px,4vw,48px)}
+p{color:#b9c6dc;margin:10px 0 24px;max-width:680px}.hero p{max-width:55%}
+.tag,small,.chapters button,.chapter{font:600 13px/1.55 ui-monospace,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase;color:#ffbd68}
+.btn{display:inline-block;background:#7ee7c9;color:#091329;border-radius:8px;padding:13px 20px;font-weight:700}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid #31425f;padding:27px 0;gap:24px}
+.metrics strong{display:block;font-size:clamp(29px,3.2vw,44px);letter-spacing:-.05em;line-height:1.35}
+.metrics span{font-size:15px;color:#b9c6dc}
+section{margin:58px 0}video{display:block;width:100%;aspect-ratio:16/9;border-radius:16px;border:1px solid #31425f;background:#091329}
+.chapters{justify-content:flex-start;gap:10px;margin:16px 0}
+.chapters button{color:#c3d4ee;border:1px solid #31425f;border-radius:6px;background:#11203b;padding:9px 13px;cursor:pointer;text-transform:none}
+.chapters button:hover{color:#7ee7c9;border-color:#7ee7c9}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+article{background:#101f38;padding:32px;border-radius:16px;border:1px solid #31425f}
+article h2{font-size:31px}article p{font-size:16px}article a{font-weight:600}
+small{color:#9daecc}.gold{color:#ffbd68}
+code{overflow-wrap:anywhere;font:15px/1.6 Consolas,monospace}
+footer{padding-block:28px 52px;border-top:1px solid #31425f;font-size:14px;color:#b9c6dc}
+@media(max-width:740px){.metrics{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.hero{padding:54px 0 32px}.sky{width:100%;opacity:.34}.hero p{max-width:100%}.tag{font-size:11px}article{padding:22px}section{margin:38px 0}}
+</style>
+</head>
+<body>
+<nav><b><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="#ffbd68" d="M22 2A15 15 0 1 0 30 21 13 13 0 0 1 22 2"/></svg>NightOps</b><a href="https://github.com/Manav9547/nightops">View source ↗</a></nav>
+<main>
+<div class="hero">
+<svg class="sky" viewBox="0 0 540 420" aria-hidden="true">
+<defs><linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffdb89"/><stop offset="1" stop-color="#ff6942"/></linearGradient></defs>
+<g fill="#a2c2f0"><circle cx="352" cy="78" r="2"/><circle cx="190" cy="137" r="2"/><circle cx="416" cy="154" r="1.7"/><circle cx="220" cy="42" r="1.5"/><circle cx="496" cy="107" r="2"/><path d="m431 42 2 10 10 2-10 2-2 10-2-10-10-2 10-2Z"/></g>
+<circle cx="347" cy="235" r="104" fill="url(#sun)"/>
+<path fill="#344b71" d="M0 245 110 138 300 258 462 190 540 209V400H0Z"/>
+<path fill="#263859" d="M0 277 113 223 256 260 394 243 540 167V400H0Z"/>
+<path fill="#172a4b" d="M0 251 154 283 296 260 385 278 540 230V400H0Z"/>
+<path fill="#091329" d="M0 295 200 323 307 286 474 322 540 278V420H0Z"/>
+</svg>
+<div class="tag">Night shift &nbsp; / &nbsp; 19 Dec 2026 &nbsp; / &nbsp; IST</div>
+<h1>Morning<br>handover</h1>
+<p>GitHub Actions stayed green. SonarQube was unavailable, so the quality gate still needs a human check. NightOps opened no repair PRs.</p>
+<a class="btn" href="#demo">▶ &nbsp; Watch the 99-second demo</a>
+</div>
+<div class="metrics">
+<div><strong>6h 15m</strong><span>Uninterrupted run</span></div>
+<div><strong>74 / 75</strong><span>GitHub scans completed</span></div>
+<div><strong>13 / 13</strong><span>Contract checks passed</span></div>
+<div><strong class="gold">404</strong><span>Sonar API response</span></div>
+</div>
+<section class="grid">
+<article><div class="tag">01 &nbsp; / &nbsp; Live · Read-only</div><h2>One missed poll</h2>
+<p>Omega recorded a TypeError at 09:14 IST. The next scan succeeded. The longest interval between successful observations was 599.851 seconds.</p>
+<p>Every completed scan reported a missing Sonar analysis. Check the project import and key before enabling writes.</p>
+<a href="night.html">Inspect 173 receipts →</a></article>
+<article><div class="tag">02 &nbsp; / &nbsp; Lab · Real Tirion fix</div><h2>One proposal survived</h2>
+<p>A boundary bug made adjacent room bookings conflict. Tirion proposed a fix. We killed the process after it saved the patch.</p>
+<p>Inspector resumed with the same digest, ran the Docker checks and passed. The lab made no remote writes.</p>
+<a href="unplug.html">Follow the recovery →</a></article>
+</section>
+<section id="demo">
+<div class="tag">03 &nbsp; / &nbsp; Demo</div><h2>From failure to verification</h2>
+<p>Silent, captioned replay of recorded command output and run data. Time jumps are condensed. The live run and the repair lab are separate.</p>
+<video controls playsinline preload="metadata" aria-label="NightOps demonstration with on-screen captions" src="NightOps.mp4"></video>
+<div class="chapters">
+<button data-time="7">0:07 · Tirion</button><button data-time="17">0:17 · The bug</button><button data-time="37">0:37 · Process kill</button><button data-time="47">0:47 · Recovery</button><button data-time="68">1:08 · Overnight</button>
+</div>
+</section>
+<section><div class="tag">04 &nbsp; / &nbsp; Reproduce</div><h2>Try the checkpoint test</h2>
+<p>Use Node 24.24.0 in a clean clone. Run <code>npm ci</code> and <code>npm run test:recovery</code> for the controlled test. The model-backed version needs Tirion and Docker.</p>
+<div class="links"><a href="https://github.com/Manav9547/nightops#pull-the-plug">Follow the judge guide ↗</a><a href="https://github.com/Manav9547/nightops/tree/main/runs">Inspect raw evidence files ↗</a></div></section>
+</main>
+<footer><span>NightOps · Manav Jindal</span><a href="https://github.com/Manav9547/nightops/commit/8e4f406f6ad05403f536bc23d16dcbd6afdc92d4">Runtime 8e4f406 ↗</a></footer>
+<script>
+const video=document.querySelector("video");
+for (const button of document.querySelectorAll("[data-time]"))button.addEventListener("click",()=>{video.currentTime=Number(button.dataset.time);video.play()});
+</script>
+</body></html>

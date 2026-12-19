@@ -1,0 +1,101 @@
+[
+  {
+    "phase": "1-initial",
+    "tool": "Tirion 0.5.0.983",
+    "model": null,
+    "status": "failed",
+    "exit": "permission_fail",
+    "calls": 1,
+    "errors": 0,
+    "requestApproval": "fail-on-ask",
+    "approvalBypass": false
+  },
+  {
+    "phase": "1",
+    "tool": "Tirion 0.5.0.983",
+    "model": "gpt-6.1-sol",
+    "status": "completed",
+    "exit": "success",
+    "calls": 7,
+    "errors": 0,
+    "requestApproval": "fail-on-ask",
+    "approvalBypass": false
+  },
+  {
+    "phase": "2",
+    "tool": "Tirion 0.5.0.983",
+    "model": "gpt-6.1-sol",
+    "status": "completed",
+    "exit": "success",
+    "calls": 7,
+    "errors": 1,
+    "requestApproval": "fail-on-ask",
+    "approvalBypass": false
+  },
+  {
+    "phase": "3",
+    "tool": "Tirion 0.5.0.983",
+    "model": "gpt-6.1-sol",
+    "status": "completed",
+    "exit": "success",
+    "calls": 16,
+    "errors": 2,
+    "requestApproval": "fail-on-ask",
+    "approvalBypass": false
+  },
+  {
+    "phase": "4",
+    "tool": "Tirion 0.5.0.983",
+    "model": "gpt-6.1-sol",
+    "status": "completed",
+    "exit": "success",
+    "calls": 11,
+    "errors": 0,
+    "requestApproval": "fail-on-ask",
+    "approvalBypass": false
+  },
+  {
+    "phase": "5",
+    "tool": "Tirion 0.5.0.983",
+    "model": "gpt-6.1-sol",
+    "status": "completed",
+    "exit": "success",
+    "calls": 5,
+    "errors": 0,
+    "requestApproval": "fail-on-ask",
+    "approvalBypass": false
+  },
+  {
+    "phase": "6",
+    "tool": "Tirion 0.5.0.983",
+    "model": "gpt-6.1-sol",
+    "status": "completed",
+    "exit": "success",
+    "calls": 5,
+    "errors": 0,
+    "requestApproval": "fail-on-ask",
+    "approvalBypass": false
+  },
+  {
+    "phase": "7",
+    "tool": "Tirion 0.5.0.983",
+    "model": "gpt-6.1-sol",
+    "status": "completed",
+    "exit": "success",
+    "calls": 5,
+    "errors": 0,
+    "requestApproval": "fail-on-ask",
+    "approvalBypass": false
+  },
+  {
+    "phase": "8",
+    "tool": "Tirion 0.5.0.983",
+    "model": "gpt-6.1-sol",
+    "status": "completed",
+    "exit": "success",
+    "calls": 4,
+    "errors": 0,
+    "requestApproval": "fail-on-ask",
+    "approvalBypass": false
+  }
+]

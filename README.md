@@ -1,59 +1,104 @@
 # NightOps
 
-An overnight GitHub Actions/SonarCloud failure reproduction and repair desk.
-Phase 1 provides configuration validation and the project foundation.
+[![GitHub Actions](https://github.com/Manav9547/nightops/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Manav9547/nightops/actions/workflows/ci.yml) · [MIT license](LICENSE) · [Recovery trace](runs/unplug-01/terminal.jsonl) · [Operating guide](docs/operations.md)
 
-## Setup
+**Which failed checks can I safely review this morning?** NightOps watches a TypeScript service, reproduces a failure twice and asks Tirion for one small fix. Omega keeps the investigation moving across process restarts. A deterministic verifier checks the candidate before a draft PR can be opened.
 
-Use **Node 24.24.0** (also recorded in `.nvmrc`). This strict TypeScript ESM
-project uses native TypeScript stripping for tests and Node's built-in
-`node:sqlite`; no third-party SQLite driver is needed.
+The sample is a room reservation service. Two people can reserve the same room back to back. A single extra equals sign makes the second booking fail. The lab introduces that bug in a disposable copy and leaves the checkout clean.
+
+## Recorded night shift
+
+[Watch the 99-second demo](docs/NightOps.mp4) · [Morning handover](runs/night-01/morning.md) · [173 event receipts](runs/night-01/events.jsonl) · [Verify the export](docs/operations.md#verify-the-handover)
+
+On 19 December 2026, NightOps monitored [8e4f406](https://github.com/Manav9547/nightops/commit/8e4f406f6ad05403f536bc23d16dcbd6afdc92d4) from 03:43:58 to 09:58:58 IST. Publication was disabled. The live run passed the local continuity and checksum audit.
+
+| Observation | Result |
+| --- | --- |
+| GitHub Actions | 74 of 75 polls completed, all 74 green |
+| Availability | One TypeError at 09:14 IST, followed by a successful scan. Longest gap 599.851 seconds |
+| Reservation contract | 13 checks passed |
+| SonarQube Cloud | HTTP 404 on all 74 completed scans. Quality gate unverified |
+| Live repairs | Zero incidents observed, zero PRs opened |
+| Separate lab | One Tirion proposal survived process termination and passed Docker verification |
+
+## Judge quick start
+
+Use **Node 24.24.0**. The first four commands work without credentials.
 
 ```sh
-nvm install
-nvm use
 npm ci
 npm run check
+npm run lab -- run --case boundary
+npm run test:recovery
 ```
 
-Dependencies are pinned exactly, including the three
-`@future-agi/omega-*` packages at 1.5.0. They are not executed in this phase.
+On **PowerShell**, use `node lab/run.ts run --case boundary`. Look for two reproductions of the same failed test followed by `restored: true`.
 
-## Configuration
+## Pull the plug
 
-`nightops.json` is required and has no implicit defaults. `src/config.ts` exports
-`configSchema`, `parseConfig(input)`, `loadConfig(path = "nightops.json")`, and the
-inferred `Config` type. Relative paths resolve from the working directory; URL
-paths are also accepted. Loading never executes configuration content.
+```sh
+node lab/recover.ts --run-id demo --stop-after Engineer
+```
 
-The repository, branch, workflow, SonarCloud key, and editable root are fixed:
+Wait for `INTERRUPT HERE`, press **Ctrl+C**, then resume the same run.
 
-| Field | Required value |
-| --- | --- |
-| `repo` | `Manav9547/nightops` |
-| `base` | `main` |
-| `workflow` | `ci.yml` |
-| `sonarKey` | `Manav9547_nightops` |
-| `editableRoot` | `examples/rooms/src/` |
+```sh
+node lab/recover.ts --run-id demo --resume
+```
 
-Budgets are positive integers: `maxFiles` ≤ 3, `maxLines` ≤ 100,
-`maxAttempts` ≤ 3, and `maxShiftAttempts` ≤ 10. The supplied file uses those
-caps; budgets may be reduced, never raised. Unknown keys, missing fields, type
-coercion, alternate roots, and arbitrary test commands are rejected. JSON syntax,
-filesystem, and Zod validation errors propagate to the caller. Validation defines
-the configuration contract; filesystem confinement and budget enforcement during
-repairs are future work.
+The default demo restores a known-good sample as a controlled test. Omega checkpoints and the SQLite ledger preserve completed work across interruption. Use a fresh run ID for another completed demo.
 
-## Development
+For a real proposal, add **`--tirion` to both commands**. Sign in to Tirion and build the Docker verifier at the current revision first.
 
-- `npm run lint`: Biome lint (no automatic changes).
-- `npm run typecheck`: strict TypeScript checking without emission.
-- `npm run build`: emit JavaScript into `dist/`, rewriting `.ts` imports to `.js`.
-- `npm test`: `node --disable-warning=ExperimentalWarning --test "tests/*.test.ts"`.
-- `npm run check`: lint, typecheck, build, then tests.
+```sh
+docker build --build-arg REVISION=$(git rev-parse HEAD) -t nightops-runner:local .
+```
 
-Tests cover fixed targets, all required fields, strict unknown-key rejection,
-command rejection, budget boundaries and invalid types, file loading and failure
-classes, the checked-in config, and an in-memory `node:sqlite` smoke test.
+Both lab paths keep changes local. On the [recorded run](runs/unplug-01/events.jsonl), Inspector received the same `1106924fde59…` digest that Engineer saved before the process was killed.
 
-Tirion built the scaffold and validator. Codex prepared CI, ran checks and reviewed the changes.
+## Overnight observation
+
+```sh
+npm run doctor
+node src/cli.ts shift --mode dry-run --once
+node src/cli.ts shift --mode live --duration 7h --interval 5m --run-id night01
+```
+
+`doctor` checks Git, Docker, Tirion and provider access. It exits nonzero when a required service is unavailable. The live command runs two Tirion advisory agents inside Omega. Publication requires a separate `--write` flag and scoped credentials. See [setup and permissions](docs/operations.md).
+
+Open `.nightops/live/night01/report/index.html` for the timeline and review queue. The same directory contains `morning.md`, `events.jsonl`, `summary.json`, and `manifest.json`. The run ledger is `.nightops/live/night01/run.sqlite`. The recovery demo exports to `.nightops/lab/demo/report/` on completion.
+
+```sh
+node src/cli.ts audit --mode live --run-id night01
+```
+
+**Audit checks continuity and checksums only.** It does not establish a passing Sonar quality gate or a successful repair.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  P[GitHub Actions / SonarCloud] --> S[Sentinel: observe]
+  S --> D[Detective: reproduce]
+  D --> E[Engineer: candidate]
+  E --> I[Inspector: policy + Docker verifier]
+  I --> R[Reporter: morning handover]
+  O[Omega workflow + Tirion advisory reviews] -. coordinates .-> D
+  O -. coordinates .-> R
+  L[(SQLite receipts + checkpoints)] <--> O
+  R --> H[HTML / Markdown / JSON evidence]
+```
+
+Five role tools handle the evidence. Two model-backed reviewers assess diagnosis and handover. Deterministic checks control every publication decision.
+
+## Evidence and boundaries
+
+- [Clean CI build at the runtime revision](https://github.com/Manav9547/nightops/actions/runs/50399031309) · [55 tests and recovery instructions](docs/operations.md)
+- [Recorded Tirion and Docker lab](runs/unplug-01/morning.md) · [Process transcript](runs/unplug-01/terminal.jsonl)
+- Automatic repairs cover reproducible reservation regressions in one existing source file. Sonar issues are collected for human triage. No automatic repair merges or production deployment.
+
+## Credits
+
+**Tirion** was the primary author of the scaffold, rooms, Omega team, Docker verifier, policy, report, and auditor, with tests. **Codex** handled integration, orchestration, testing, fixes, and PRs.
+
+[AIOps-Guardian](https://github.com/Manav9547/AIOps-Guardian) inspired the separation of service and supervisor. NightOps has its own implementation, scenarios and evidence. See [Tirion session outcomes](runs/development.json) and [an excerpt from the scaffold run](runs/tirion-foundation.txt).

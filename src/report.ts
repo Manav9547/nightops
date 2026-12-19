@@ -54,7 +54,7 @@ function decisions(rows: Receipt[]) {
         : row.detail;
     unique.set(
       row.role + row.action + row.outcome,
-      `${row.role} · ${row.action} · ${row.outcome} — ${detail}`,
+      `${row.role} · ${row.action} · ${row.outcome}${detail ? ` — ${detail}` : ""}`,
     );
   }
   return [...unique.values()];
