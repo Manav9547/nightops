@@ -186,6 +186,6 @@ export async function reconcile(number: number, commit: string, base: string) {
   return verdict(
     commit,
     check("github-actions", "check"),
-    check("sonarqubecloud", "SonarQube Cloud Code Analysis"),
+    check("sonarqubecloud", "SonarCloud Code Analysis"),
   );
 }

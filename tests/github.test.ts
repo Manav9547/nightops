@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { github } from "../src/github.ts";
+import { github, reconcile } from "../src/github.ts";
 
 test("GitHub prepares one fixed file against the pinned parent, never updates a ref in place", async (t) => {
   const sha = "a".repeat(40);
@@ -34,4 +34,47 @@ test("GitHub prepares one fixed file against the pinned parent, never updates a 
 test("Publisher stops on auth failure", async (t) => {
   t.mock.method(globalThis, "fetch", async () => new Response(null, { status: 403 }));
   await assert.rejects(github("dummy").remote.base(), /403/);
+});
+
+test("only a successful SonarCloud app check at the PR head unlocks review", async (t) => {
+  const sha = "a".repeat(40);
+  const base = { sha: "b".repeat(40) };
+  const head = { sha, repo: { full_name: "Manav9547/nightops" } };
+  const pull = { number: 7, head, base: { ...base, ref: "main" }, state: "open", body: null };
+  const run = {
+    head_sha: sha,
+    event: "pull_request",
+    conclusion: "success",
+    pull_requests: [pull],
+  };
+  const ci = {
+    head_sha: sha,
+    name: "check",
+    app: { slug: "github-actions" },
+    conclusion: "success",
+  };
+  const sonar = { ...ci, name: "SonarCloud Code Analysis", app: { slug: "sonarqubecloud" } };
+  let checks = [ci, sonar];
+  t.mock.method(globalThis, "fetch", async (url: string) => {
+    if (url.endsWith("/pulls/7")) return Response.json(pull);
+    if (url.endsWith("/commits/main")) return Response.json(base);
+    if (url.includes("/actions/")) return Response.json({ workflow_runs: [run] });
+    assert.match(url, /check-runs/);
+    return Response.json({ check_runs: checks });
+  });
+  const status = () => reconcile(7, sha, base.sha);
+  assert.equal(await status(), "reviewable");
+  for (const invalid of [
+    { conclusion: "neutral" },
+    { head_sha: base.sha },
+    { app: ci.app },
+    { name: "check" },
+  ]) {
+    checks = [ci, { ...sonar, ...invalid }];
+    assert.equal(await status(), "pending");
+  }
+  checks = [ci, sonar, sonar];
+  assert.equal(await status(), "pending");
+  checks = [ci, { ...sonar, conclusion: "failure" }];
+  assert.equal(await status(), "failed");
 });
