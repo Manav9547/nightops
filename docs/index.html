@@ -50,19 +50,19 @@ footer{padding-block:28px 52px;border-top:1px solid #31425f;font-size:14px;color
 </svg>
 <div class="tag">Night shift &nbsp; / &nbsp; 19 Dec 2026 &nbsp; / &nbsp; IST</div>
 <h1>Morning<br>handover</h1>
-<p>GitHub Actions stayed green. SonarQube was unavailable, so the quality gate still needs a human check. NightOps opened no repair PRs.</p>
-<a class="btn" href="#demo">▶ &nbsp; Watch the 99-second demo</a>
+<p>NightOps watched a booking service through the night. GitHub Actions stayed green. A separate check after Sonar import passed with zero open findings.</p>
+<a class="btn" href="#demo">▶ &nbsp; Watch the 1m 50s demo</a>
 </div>
 <div class="metrics">
 <div><strong>6h 15m</strong><span>Uninterrupted run</span></div>
 <div><strong>74 / 75</strong><span>GitHub scans completed</span></div>
 <div><strong>13 / 13</strong><span>Contract checks passed</span></div>
-<div><strong class="gold">404</strong><span>Sonar API response</span></div>
+<div><strong><a href="https://sonarcloud.io/dashboard?id=Manav9547_nightops&amp;branch=main">Passed ↗</a></strong><span>Sonar gate · 13:06 IST</span></div>
 </div>
 <section class="grid">
 <article><div class="tag">01 &nbsp; / &nbsp; Live · Read-only</div><h2>One missed poll</h2>
 <p>Omega recorded a TypeError at 09:14 IST. The next scan succeeded. The longest interval between successful observations was 599.851 seconds.</p>
-<p>Every completed scan reported a missing Sonar analysis. Check the project import and key before enabling writes.</p>
+<p>All 74 completed polls returned 404 for Sonar before import. No repair PRs were opened. <a href="https://github.com/Manav9547/nightops/blob/main/runs/sonar-01.jsonl">See the later check on 21bf514 ↗</a></p>
 <a href="night.html">Inspect 173 receipts →</a></article>
 <article><div class="tag">02 &nbsp; / &nbsp; Lab · Real Tirion fix</div><h2>One proposal survived</h2>
 <p>A boundary bug made adjacent room bookings conflict. Tirion proposed a fix. We killed the process after it saved the patch.</p>
@@ -71,14 +71,14 @@ footer{padding-block:28px 52px;border-top:1px solid #31425f;font-size:14px;color
 </section>
 <section id="demo">
 <div class="tag">03 &nbsp; / &nbsp; Demo</div><h2>From failure to verification</h2>
-<p>Silent, captioned replay of recorded command output and run data. Time jumps are condensed. The live run and the repair lab are separate.</p>
+<p>Silent, captioned replay of recorded command output and run data. Time jumps are condensed. The overnight run, recovery lab and post-import scan are separate.</p>
 <video controls playsinline preload="metadata" aria-label="NightOps demonstration with on-screen captions" src="NightOps.mp4"></video>
 <div class="chapters">
-<button data-time="7">0:07 · Tirion</button><button data-time="17">0:17 · The bug</button><button data-time="37">0:37 · Process kill</button><button data-time="47">0:47 · Recovery</button><button data-time="68">1:08 · Overnight</button>
+<button data-time="7">0:07 · Tirion</button><button data-time="17">0:17 · The bug</button><button data-time="37">0:37 · Process kill</button><button data-time="47">0:47 · Recovery</button><button data-time="68">1:08 · Overnight</button><button data-time="90">1:30 · Sonar gate</button>
 </div>
 </section>
 <section><div class="tag">04 &nbsp; / &nbsp; Reproduce</div><h2>Try the checkpoint test</h2>
-<p>Use Node 24.24.0 in a clean clone. Run <code>npm ci</code> and <code>npm run test:recovery</code> for the controlled test. The model-backed version needs Tirion and Docker.</p>
+<p>Use Node 24.24.0 in a clean clone. Run <code>npm ci</code> and <code>npm run test:recovery</code> for the controlled test. Run <code>npm run verify:submission</code> to check the current gate and deployed files. The model-backed version needs Tirion and Docker.</p>
 <div class="links"><a href="https://github.com/Manav9547/nightops#pull-the-plug">Follow the judge guide ↗</a><a href="https://github.com/Manav9547/nightops/tree/main/runs">Inspect raw evidence files ↗</a></div></section>
 </main>
 <footer><span>NightOps · Manav Jindal</span><a href="https://github.com/Manav9547/nightops/commit/8e4f406f6ad05403f536bc23d16dcbd6afdc92d4">Runtime 8e4f406 ↗</a></footer>

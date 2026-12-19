@@ -1,14 +1,16 @@
 # NightOps
 
-[![GitHub Actions](https://github.com/Manav9547/nightops/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Manav9547/nightops/actions/workflows/ci.yml) · [MIT license](LICENSE) · [Recovery trace](runs/unplug-01/terminal.jsonl) · [Operating guide](docs/operations.md)
+[![GitHub Actions](https://github.com/Manav9547/nightops/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Manav9547/nightops/actions/workflows/ci.yml) [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=Manav9547_nightops&metric=alert_status)](https://sonarcloud.io/dashboard?id=Manav9547_nightops&branch=main) · [MIT license](LICENSE) · [Recovery trace](runs/unplug-01/terminal.jsonl) · [Operating guide](docs/operations.md)
 
 **Which failed checks can I safely review this morning?** NightOps watches a TypeScript service, reproduces a failure twice and asks Tirion for one small fix. Omega keeps the investigation moving across process restarts. A deterministic verifier checks the candidate before a draft PR can be opened.
 
 The sample is a room reservation service. Two people can reserve the same room back to back. A single extra equals sign makes the second booking fail. The lab introduces that bug in a disposable copy and leaves the checkout clean.
 
+[Watch the 1m 50s demo](https://manav9547.github.io/nightops/#demo) · [Current main gate](https://sonarcloud.io/dashboard?id=Manav9547_nightops&branch=main) · [Interactive handover](https://manav9547.github.io/nightops/night.html)
+
 ## Recorded night shift
 
-[Watch the 99-second demo](docs/NightOps.mp4) · [Morning handover](runs/night-01/morning.md) · [173 event receipts](runs/night-01/events.jsonl) · [Verify the export](docs/operations.md#verify-the-handover)
+[Download the demo](https://manav9547.github.io/nightops/NightOps.mp4) · [Morning handover](runs/night-01/morning.md) · [173 event receipts](runs/night-01/events.jsonl) · [Verify the export](docs/operations.md#verify-the-handover)
 
 On 19 December 2026, NightOps monitored [8e4f406](https://github.com/Manav9547/nightops/commit/8e4f406f6ad05403f536bc23d16dcbd6afdc92d4) from 03:43:58 to 09:58:58 IST. Publication was disabled. The live run passed the local continuity and checksum audit.
 
@@ -17,9 +19,13 @@ On 19 December 2026, NightOps monitored [8e4f406](https://github.com/Manav9547/n
 | GitHub Actions | 74 of 75 polls completed, all 74 green |
 | Availability | One TypeError at 09:14 IST, followed by a successful scan. Longest gap 599.851 seconds |
 | Reservation contract | 13 checks passed |
-| SonarQube Cloud | HTTP 404 on all 74 completed scans. Quality gate unverified |
+| SonarQube Cloud | Before import, all 74 completed scans returned HTTP 404 for Sonar |
 | Live repairs | Zero incidents observed, zero PRs opened |
 | Separate lab | One Tirion proposal survived process termination and passed Docker verification |
+
+### After Sonar import
+
+At 13:06 IST a [separate live scan](runs/sonar-01.jsonl) of [21bf514](https://github.com/Manav9547/nightops/commit/21bf51490ff6dbd3df9e91cdc0c62005e3ab989a) found a green CI run, a [passing quality gate](https://sonarcloud.io/api/qualitygates/project_status?analysisId=cb727b53-edb5-444a-8406-bcae59da37ff) and zero open findings. Two Tirion advisers reviewed the result. NightOps stayed in read-only mode. The [snapshot](runs/sonar-01.json) records the analysis ID. This check is separate from the six-hour evidence.
 
 ## Judge quick start
 
@@ -31,6 +37,8 @@ npm run check
 npm run lab -- run --case boundary
 npm run test:recovery
 ```
+
+Run `npm run verify:submission` from a current clone with internet access. It checks the live gate against the main commit, CI, public MIT license, local overnight evidence and deployed demo files. No tokens are required.
 
 On **PowerShell**, use `node lab/run.ts run --case boundary`. Look for two reproductions of the same failed test followed by `restored: true`.
 
@@ -93,7 +101,7 @@ Five role tools handle the evidence. Two model-backed reviewers assess diagnosis
 
 ## Evidence and boundaries
 
-- [Clean CI build at the runtime revision](https://github.com/Manav9547/nightops/actions/runs/50399031309) · [55 tests and recovery instructions](docs/operations.md)
+- [Clean CI build at the runtime revision](https://github.com/Manav9547/nightops/actions/runs/50399031309) · [Tests and recovery instructions](docs/operations.md)
 - [Recorded Tirion and Docker lab](runs/unplug-01/morning.md) · [Process transcript](runs/unplug-01/terminal.jsonl)
 - Automatic repairs cover reproducible reservation regressions in one existing source file. Sonar issues are collected for human triage. No automatic repair merges or production deployment.
 
