@@ -43,7 +43,7 @@ export const records = [
 export const roles = ["Sentinel", "Detective", "Engineer", "Inspector", "Reporter"];
 export const purpose = [
   "Repository scan",
-  "Root cause analysis",
+  "Diagnosis",
   "Patch proposal",
   "Verification",
   "Shift handover",
@@ -63,7 +63,7 @@ export const duration = (ms: number) =>
       ? (ms / 1000).toFixed(1) + "s"
       : ms + "ms";
 export function summary(events: Receipt[]) {
-  const scan = events.findLast((e) => e.action === "scan");
+  const scan = events.findLast((e) => e.action === "scan" || e.action === "outage");
   const match = scan?.detail.match(/^([\da-f]{40}) · CI (.+?) · Sonar (.+?) · (\d+) findings/);
   return {
     sha: match?.[1],
@@ -84,6 +84,8 @@ export function title(e: Receipt) {
   const step = e.action.split(":").at(-1) ?? "";
   if (actions[step]) return actions[step];
   switch (e.action) {
+    case "outage":
+      return "Observation interrupted · " + e.detail;
     case "scan":
       return "GitHub Actions · " + (summary([e]).ci ?? e.outcome);
     case "sonar":

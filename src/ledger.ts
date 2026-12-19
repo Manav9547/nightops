@@ -125,16 +125,20 @@ export class Ledger {
   events() {
     return this.db.prepare("SELECT * FROM events ORDER BY seq").all() as unknown as Receipt[];
   }
+  active(role: string) {
+    notify({ type: "role", role });
+  }
   async step(role: string, key: string, work: () => Promise<string>) {
     const saved = this.read<string>("done:" + key);
     if (saved !== undefined) return saved;
-    notify({ type: "role", role });
+    this.active(role);
     const start = performance.now();
     const output = await work();
     this.atomic(() => {
       this.save("done:" + key, output);
       this.event(role, key, "completed", "", performance.now() - start, hash(output));
     });
+    this.active("");
     return output;
   }
   close() {

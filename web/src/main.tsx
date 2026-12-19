@@ -112,7 +112,7 @@ function Crew({ run, select }: { run: Run; select: (name: string) => void }) {
       <div className="agents">
         {roles.map((name, i) => {
           const steps = run.events.filter((e) => e.role === name);
-          const active = run.role === name && run.status === "running";
+          const active = run.role === name && ["running", "replaying"].includes(run.status);
           const last = steps.at(-1);
           const state = active
             ? "Working"
@@ -125,6 +125,8 @@ function Crew({ run, select }: { run: Run; select: (name: string) => void }) {
             <button
               type="button"
               key={name}
+              aria-label={name + " · " + state + " · " + steps.length + " events"}
+              title={name + " · " + state}
               className={"agent agent" + i + (active ? " active" : "")}
               onClick={() => select(name)}
             >
@@ -156,9 +158,12 @@ function Feed({ run }: { run: Run }) {
   const [search, toggle] = useState(false);
   const [frozen, freeze] = useState<Receipt[]>();
   const [detail, inspect] = useState<Receipt>();
-  const rows = (frozen ?? run.events)
+  const rows = ((running(run.status) ? frozen : undefined) ?? run.events)
     .filter((e) =>
-      [e.role, e.detail, e.outcome, title(e)].join(" ").toLowerCase().includes(q.toLowerCase()),
+      [e.role, e.action, e.detail, e.outcome, title(e)]
+        .join(" ")
+        .toLowerCase()
+        .includes(q.toLowerCase()),
     )
     .reverse();
   return (
@@ -167,6 +172,7 @@ function Feed({ run }: { run: Run }) {
         <Terminal />
         <h2>Activity log</h2>
         <span className="push" />
+        {running(run.status) && frozen && <small>Feed paused</small>}
         {running(run.status) && (
           <button
             type="button"
@@ -390,6 +396,13 @@ function App() {
   const paused = latest?.status === "interrupted";
   const stage = run.status;
   function controls() {
+    if (tab === "Run history")
+      return (
+        <button type="button" className="secondary" onClick={() => navigate("Overview")}>
+          <Activity />
+          View latest run
+        </button>
+      );
     if (replay)
       return (
         <button type="button" className="secondary" onClick={() => play(0)}>
@@ -572,6 +585,15 @@ function App() {
                     {item.started.slice(0, 10)} · {time(item.started)} UTC
                   </span>
                   <span>{item.events.length} events</span>
+                  <span>
+                    {duration(
+                      Math.max(
+                        0,
+                        Date.parse(item.events.at(-1)?.utc ?? item.started) -
+                          Date.parse(item.started),
+                      ),
+                    )}
+                  </span>
                   <span>{item.status}</span>
                   <ChevronRight />
                 </button>
@@ -588,9 +610,12 @@ function App() {
                 <span>{names[run.kind]}</span>
                 <code>{run.id.slice(0, 12)}</code>
                 <span>
-                  {run.started.slice(0, 10)} · {time(run.started)} UTC
+                  <span className="date">{run.started.slice(0, 10)} · </span>
+                  {time(run.started)} UTC
                 </span>
-                {stage === "running" && <strong>{run.role || "Starting…"}</strong>}
+                {stage === "running" && (
+                  <strong>{run.role || (run.events.length ? "Processing…" : "Starting…")}</strong>
+                )}
                 {["failed", "stopped", "checkpoint"].includes(stage) && (
                   <strong>{run.message}</strong>
                 )}

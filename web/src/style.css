@@ -616,7 +616,30 @@ input {
     gap: 15px;
   }
   .agents {
-    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .agent {
+    padding: 12px 5px;
+    gap: 10px;
+  }
+  .agentTop {
+    flex-direction: column;
+    text-align: center;
+  }
+  .agentTop strong {
+    font-size: 14px;
+  }
+  .agentTop small,
+  .agentBase > span:last-child {
+    display: none;
+  }
+  .agentBase {
+    justify-content: center;
+    padding-top: 8px;
+  }
+  .state {
+    font-size: 11px;
   }
   .columns {
     grid-template-columns: 1fr;
@@ -713,18 +736,36 @@ input {
     font-size: 11px;
   }
   .agents {
-    display: flex;
-    overflow: auto;
-    padding: 4px 0 9px;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: thin;
+    gap: 5px;
   }
   .agent {
-    min-width: 178px;
-    scroll-snap-align: start;
+    padding: 10px 2px;
+    position: relative;
+    border-radius: 10px;
   }
   .agentTop {
-    gap: 12px;
+    gap: 4px;
+  }
+  .agentTop strong {
+    font-size: clamp(10px, 2.8vw, 13px);
+  }
+  .agentBase {
+    border: none;
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    padding: 0;
+  }
+  .state {
+    font-size: 0;
+    gap: 0;
+  }
+  .state i {
+    width: 5px;
+    height: 5px;
+  }
+  .runline .date {
+    display: none;
   }
   .row {
     grid-template-columns: 56px 70px 1fr;
@@ -762,6 +803,28 @@ input {
   }
   .panelHead {
     padding: 0 14px;
+  }
+}
+@media (max-width: 375px) {
+  [data-slot="tabs-trigger"] {
+    font-size: 12px;
+    gap: 3px;
+  }
+  [data-slot="tabs-trigger"] svg {
+    display: none;
+  }
+  .agentTop strong {
+    font-size: 9px;
+  }
+  .branch {
+    padding: 2px 4px;
+  }
+  .controls button {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+  .tools .connection {
+    font-size: 10px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
