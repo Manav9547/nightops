@@ -11,24 +11,25 @@ import { checkPatch, verifyIsolated } from "../src/repair.ts";
 import { propose } from "../src/worker.ts";
 import { exportRun } from "../src/report.ts";
 import { runTeam } from "../src/team.ts";
+import { runId } from "../src/run-id.ts";
+import { resolveExecutable } from "../src/executable.ts";
 
 const { values } = parseArgs({
   options: {
     "run-id": { type: "string" },
-    root: { type: "string" },
     resume: { type: "boolean" },
     tirion: { type: "boolean" },
     "stop-after": { type: "string" },
   },
 });
-const id = values["run-id"] ?? randomUUID();
+const id = runId(values["run-id"] ?? randomUUID());
 const source = readFileSync(target, "utf8");
-const ledger = new Ledger(values.root ?? ".nightops", {
+const ledger = new Ledger(".nightops", {
   id,
   mode: "lab",
   revision:
     process.env.NIGHTOPS_IMAGE_SHA ??
-    execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
+    execFileSync(resolveExecutable("git"), ["rev-parse", "HEAD"], { encoding: "utf8" }).trim(),
   configHash: hash(String(Boolean(values.tirion)) + source + readFileSync("nightops.json", "utf8")),
   started: new Date().toISOString(),
 });
@@ -122,7 +123,7 @@ try {
   assert.equal(result.status, "succeeded");
   ledger.save("finished", true);
   ledger.event("control", "finish", "stopped", "No publication");
-  exportRun(join(values.root ?? ".nightops", "lab", id, "report"), ledger.meta, ledger.events());
+  exportRun(join(".nightops", "lab", id, "report"), ledger.meta, ledger.events());
   console.log(
     "Verified ·",
     ledger.events().filter((e) => e.outcome === "completed" && e.action !== "advisory").length,

@@ -1,4 +1,6 @@
 import { audit } from "./audit.ts";
+import { runId } from "./run-id.ts";
+import { resolveExecutable } from "./executable.ts";
 import { parseArgs } from "node:util";
 import { randomUUID } from "node:crypto";
 import { spawnSync } from "node:child_process";
@@ -24,8 +26,7 @@ const { values: v } = parseArgs({
 });
 const mode = v.mode ?? "dry-run";
 if (mode !== "live" && mode !== "dry-run") throw Error("Expected live or dry-run");
-const id = v["run-id"] ?? randomUUID();
-if (!/^[a-zA-Z0-9-]{1,80}$/.test(id)) throw Error("Invalid run ID");
+const id = runId(v["run-id"] ?? randomUUID());
 const dir = join(".nightops", mode, id);
 
 if (command === "shift") {
@@ -43,9 +44,19 @@ if (command === "shift") {
     ["docker", "info"],
     ["tirion", "--version"],
   ] as const) {
-    const proc = spawnSync(bin, [arg], { encoding: "utf8", timeout: 20000 });
-    console.log(bin, proc.status === 0 ? "available" : "unavailable");
-    if (proc.status !== 0) process.exitCode = 1;
+    let available = false;
+    try {
+      const proc = spawnSync(resolveExecutable(bin), [arg], {
+        shell: false,
+        encoding: "utf8",
+        timeout: 20000,
+      });
+      available = proc.status === 0;
+    } catch {
+      // Missing or untrusted executables are unavailable, not a doctor crash.
+    }
+    console.log(bin, available ? "available" : "unavailable");
+    if (!available) process.exitCode = 1;
   }
   try {
     const current = await observe(loadConfig());

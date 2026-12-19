@@ -187,3 +187,14 @@ test("exports are sanitized, deterministic and integrity checked with no raw log
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test("the standalone report permits only its exact script and stylesheet", () => {
+  const html = render(meta, [receipt()]);
+  assert.doesNotMatch(html, /unsafe-inline| style=/);
+  for (const tag of ["style", "script"]) {
+    const body = html.split("<" + tag + ">")[1]?.split("</" + tag + ">")[0];
+    assert.ok(body);
+    const digest = createHash("sha256").update(body).digest("base64");
+    assert.ok(html.includes(tag + "-src 'sha256-" + digest + "'"));
+  }
+});

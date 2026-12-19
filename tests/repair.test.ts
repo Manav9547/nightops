@@ -78,6 +78,21 @@ test("repair rejects added dependencies and ambient code capabilities", () => {
   assert.throws(() => checkPatch(source, source.replace("node:crypto", "node:fs")), /imports/);
 });
 
+test("static import policy preserves exact whitespace and rejects added loaders", () => {
+  for (const whitespace of [" ", "\t", "\n", " \t\n", " ".repeat(20000)]) {
+    const before = `import${whitespace}x from "allowed";\nconst a = 1;`;
+    assert.equal(checkPatch(before, before.replace("a = 1", "a = 2")).length, 64);
+    assert.throws(
+      () => checkPatch(before, before.replace(whitespace, whitespace + " ")),
+      /imports/,
+    );
+    assert.throws(() => checkPatch(before, before + '\nimport y from "added";'), /imports/);
+  }
+  for (const addition of ['import("other");', 'require("other");', 'export { x } from "other";']) {
+    assert.throws(() => checkPatch("const a = 1;", `const a = 2;\n${addition}`), /dependencies/);
+  }
+});
+
 test("oracle parser returns actual failing names, including valid diagnostics", () => {
   assert.deepEqual(parseOracle(tap(), 0), []);
   assert.deepEqual(parseOracle(tap([1]), 1), [names[1]]);
