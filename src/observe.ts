@@ -53,11 +53,91 @@ export type Snapshot = {
   gate: string;
   findings: Finding[];
   scanned: number;
+  analysisId?: string;
 };
+
+const sonar = "https://sonarcloud.io/api/";
+async function latestAnalysis(read: Reader, key: string) {
+  const result = z
+    .object({
+      analyses: z.array(z.object({ revision: z.string().nullish(), key: z.string().nullish() })),
+    })
+    .parse(await read(sonar + "project_analyses/search?project=" + key + "&branch=main&ps=1"));
+  return result.analyses[0];
+}
+
+async function sonarFindings(
+  config: Config,
+  read: Reader,
+  key: string,
+  snapshot: Snapshot,
+): Promise<Finding[]> {
+  const findings = new Map<string, Finding>();
+  for (let page = 1; page <= 10; page++) {
+    const result = z
+      .object({ issues: z.array(issue), paging: z.object({ total: z.number() }) })
+      .parse(
+        await read(
+          sonar +
+            "issues/search?componentKeys=" +
+            key +
+            "&branch=main&resolved=false&ps=100&p=" +
+            page,
+        ),
+      );
+    snapshot.scanned += result.issues.length;
+    for (const item of result.issues) {
+      const id = hash(
+        [config.repo, snapshot.sha, "sonar", item.key, item.component, item.line, item.rule].join(
+          "|",
+        ),
+      );
+      findings.set(id, {
+        id,
+        kind: "sonar",
+        ref:
+          "https://sonarcloud.io/project/issues?id=" +
+          key +
+          "&open=" +
+          encodeURIComponent(item.key),
+      });
+    }
+    if (result.paging.total <= page * 100) break;
+    if (page === 10) throw new Outage("Sonar pagination limit");
+  }
+  return [...findings.values()];
+}
+
+async function observeSonar(config: Config, read: Reader, snapshot: Snapshot): Promise<Snapshot> {
+  const key = encodeURIComponent(config.sonarKey);
+  try {
+    const analysis = await latestAnalysis(read, key);
+    if (analysis?.revision !== snapshot.sha || !analysis.key?.trim()) return snapshot;
+    const gate = z
+      .object({ projectStatus: z.object({ status: z.string() }) })
+      .parse(
+        await read(
+          sonar + "qualitygates/project_status?analysisId=" + encodeURIComponent(analysis.key),
+        ),
+      ).projectStatus.status;
+    const findings = await sonarFindings(config, read, key, snapshot);
+    const latest = await latestAnalysis(read, key);
+    if (latest?.key !== analysis.key || latest.revision !== snapshot.sha) return snapshot;
+    return {
+      ...snapshot,
+      gate,
+      analysisId: analysis.key,
+      findings: [...snapshot.findings, ...findings],
+    };
+  } catch (error) {
+    if (error instanceof Outage && error.message.endsWith("HTTP 404"))
+      return { ...snapshot, gate: "unavailable (404)" };
+    throw error;
+  }
+}
 
 export async function observe(config: Config, read: Reader = readPublic): Promise<Snapshot> {
   const gh = "https://api.github.com/repos/" + config.repo;
-  const sonar = "https://sonarcloud.io/api/";
   const sha = z.object({ sha: revision }).parse(await read(gh + "/commits/main")).sha;
   const findings = new Map<string, Finding>();
   let ci = "missing";
@@ -96,47 +176,11 @@ export async function observe(config: Config, read: Reader = readPublic): Promis
     }
     if (runs.length < 100) break;
   }
-  const key = encodeURIComponent(config.sonarKey);
-  try {
-    const analyses = z
-      .object({ analyses: z.array(z.object({ revision: z.string().optional() })) })
-      .parse(await read(sonar + "project_analyses/search?project=" + key + "&ps=1"));
-    if (analyses.analyses[0]?.revision !== sha)
-      return { sha, ci, gate: "stale", findings: [...findings.values()], scanned };
-    const gate = z
-      .object({ projectStatus: z.object({ status: z.string() }) })
-      .parse(await read(sonar + "qualitygates/project_status?projectKey=" + key))
-      .projectStatus.status;
-    for (let page = 1; page <= 10; page++) {
-      const result = z
-        .object({ issues: z.array(issue), paging: z.object({ total: z.number() }) })
-        .parse(
-          await read(
-            sonar + "issues/search?componentKeys=" + key + "&resolved=false&ps=100&p=" + page,
-          ),
-        );
-      scanned += result.issues.length;
-      for (const item of result.issues) {
-        const id = hash(
-          [config.repo, sha, "sonar", item.key, item.component, item.line, item.rule].join("|"),
-        );
-        findings.set(id, {
-          id,
-          kind: "sonar",
-          ref:
-            "https://sonarcloud.io/project/issues?id=" +
-            key +
-            "&open=" +
-            encodeURIComponent(item.key),
-        });
-      }
-      if (result.paging.total <= page * 100) break;
-      if (page === 10) throw new Outage("Sonar pagination limit");
-    }
-    return { sha, ci, gate, findings: [...findings.values()], scanned };
-  } catch (error) {
-    if (error instanceof Outage && error.message.endsWith("HTTP 404"))
-      return { sha, ci, gate: "unavailable (404)", findings: [...findings.values()], scanned };
-    throw error;
-  }
+  return observeSonar(config, read, {
+    sha,
+    ci,
+    gate: "stale",
+    findings: [...findings.values()],
+    scanned,
+  });
 }
