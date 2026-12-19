@@ -1,0 +1,16 @@
+{"at":"2026-12-18T22:12:30.582Z","line":"LAB unplug-01 PID 19392"}
+{"at":"2026-12-18T22:12:30.598Z","line":"Sentinel"}
+{"at":"2026-12-18T22:12:30.602Z","line":"Detective"}
+{"at":"2026-12-18T22:12:30.976Z","line":"Matched twice: oracle: touching intervals are independently bookable"}
+{"at":"2026-12-18T22:12:41.112Z","line":"Engineer"}
+{"at":"2026-12-18T22:12:51.844Z","line":"Tirion proposal 1106924fde59a2c87aa888da16295da82136d1a71402dad14bf5db9381634f94"}
+{"at":"2026-12-18T22:12:51.849Z","line":"INTERRUPT HERE Inspector pending 1106924fde59a2c87aa888da16295da82136d1a71402dad14bf5db9381634f94"}
+{"at":"2026-12-18T22:12:51.849Z","line":"SIGKILL 19392"}
+{"at":"2026-12-18T22:12:54.526Z","line":"LAB unplug-01 PID 2308"}
+{"at":"2026-12-18T22:12:54.526Z","line":"Resuming workflow_run_b2cf1e27-8947-493b-9f20-c3cbc2fb8c83 next [ 'Inspector' ]"}
+{"at":"2026-12-18T22:12:54.544Z","line":"Inspector"}
+{"at":"2026-12-18T22:12:54.544Z","line":"Verifying 1106924fde59a2c87aa888da16295da82136d1a71402dad14bf5db9381634f94"}
+{"at":"2026-12-18T22:13:37.420Z","line":"Reporter"}
+{"at":"2026-12-18T22:13:48.466Z","line":"Verified · 5 role receipts · 0 remote writes"}
+{"at":"2026-12-18T22:13:48.466Z","line":"{\"id\":\"unplug-01\",\"mode\":\"lab\",\"revision\":\"8e4f406f6ad05403f536bc23d16dcbd6afdc92d4\",\"configHash\":\"25b54cfb0c06d6ebc8112cba4ea708bbc337ce25f5dcf465d7c745f8499ae18f\",\"started\":\"2026-12-18T22:12:30.564Z\"}"}
+{"at":"2026-12-18T22:13:48.502Z","line":"Same candidate digest confirmed. No repeated proposal."}

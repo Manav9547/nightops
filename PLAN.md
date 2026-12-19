@@ -24,3 +24,4 @@ Use each development PR for its checked SHA and CI log. CI exercises controlled 
 - P5 · GitHub port and recovery tests with lost responses. No failing trusted main revision, so no live repair PR.
 - P6 · Real GitHub read-only rehearsal started against 768181c. Omega persisted the handover. Sonar returned 404. Dry runs are excluded from qualifying evidence.
 - P7 · Auditor, provider-specific receipts, immutable Docker image selection and optional real Tirion recovery. Continuity is evaluated separately from provider health. No event gate claim.
+- P8 · Pinned runtime 8e4f406 passed the clean clone, real Tirion crash test and 6h15m continuity audit. See runs/night-01 and runs/unplug-01. One outage and 74 unavailable Sonar analyses. Event gate and submission pending.

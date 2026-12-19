@@ -1,0 +1,10 @@
+{
+  "mode": "lab",
+  "runId": "unplug-01",
+  "revision": "8e4f406f6ad05403f536bc23d16dcbd6afdc92d4",
+  "started": "2026-12-18T22:12:30.564Z",
+  "elapsedMs": 77892,
+  "eventCount": 15,
+  "incidentCount": 0,
+  "attentionCount": 1
+}

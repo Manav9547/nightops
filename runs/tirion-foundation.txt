@@ -1,0 +1,6 @@
+tool: glob, **/*{test,Test,spec,Spec}*
+tool: read_slice, README.md
+tool: write_file, package.json
+tool: apply_patch, tsconfig.json
+tool: write_file, tests/config.test.ts
+tool: apply_patch, tests/sqlite.test.ts
