@@ -25,7 +25,18 @@ export type Meta = {
   started: string;
 };
 
+// Presentation-only IPC: a disconnected console must never affect ledger work.
+function notify(message: { type: "receipt"; receipt: Receipt } | { type: "role"; role: string }) {
+  if (!process.connected || !process.send) return;
+  try {
+    process.send(message, () => {});
+  } catch {
+    // The parent may have closed its IPC channel.
+  }
+}
+
 export class Ledger {
+  private pending: Receipt[] | undefined;
   readonly db: DatabaseSync;
   private readonly lease: DatabaseSync;
   readonly meta: Meta;
@@ -73,13 +84,17 @@ export class Ledger {
   }
   atomic<T>(work: () => T) {
     this.db.exec("BEGIN IMMEDIATE");
+    this.pending = [];
     try {
       const result = work();
       this.db.exec("COMMIT");
+      for (const receipt of this.pending) notify({ type: "receipt", receipt });
       return result;
     } catch (e) {
       this.db.exec("ROLLBACK");
       throw e;
+    } finally {
+      this.pending = undefined;
     }
   }
   event(
@@ -91,22 +106,39 @@ export class Ledger {
     digest = "",
     utc = new Date().toISOString(),
   ) {
-    this.db
+    const result = this.db
       .prepare("INSERT INTO events(utc,role,action,outcome,ms,detail,digest) VALUES(?,?,?,?,?,?,?)")
       .run(utc, role, action, outcome, Math.round(ms), detail, digest);
+    const receipt: Receipt = {
+      seq: Number(result.lastInsertRowid),
+      utc,
+      role,
+      action,
+      outcome,
+      ms: Math.round(ms),
+      detail,
+      digest,
+    };
+    if (this.pending) this.pending.push(receipt);
+    else notify({ type: "receipt", receipt });
   }
   events() {
     return this.db.prepare("SELECT * FROM events ORDER BY seq").all() as unknown as Receipt[];
   }
+  active(role: string) {
+    notify({ type: "role", role });
+  }
   async step(role: string, key: string, work: () => Promise<string>) {
     const saved = this.read<string>("done:" + key);
     if (saved !== undefined) return saved;
+    this.active(role);
     const start = performance.now();
     const output = await work();
     this.atomic(() => {
       this.save("done:" + key, output);
       this.event(role, key, "completed", "", performance.now() - start, hash(output));
     });
+    this.active("");
     return output;
   }
   close() {
