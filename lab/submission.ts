@@ -4,6 +4,7 @@ import { resolveExecutable } from "../src/executable.ts";
 import { execFileSync } from "node:child_process";
 import { checkDraft } from "./draft-evidence.ts";
 import { checkExternal } from "./external-evidence.ts";
+import { verifyShift } from "./shift-proof.ts";
 import { checkNight } from "./night-evidence.ts";
 import { audit } from "../src/audit.ts";
 import { loadConfig } from "../src/config.ts";
@@ -92,7 +93,7 @@ problems.push(
     Buffer.from(externalSource.content, "base64").toString("utf8"),
   ),
 );
-console.log("company-brain draft #1", externalHead, "· local Sonar evidence only");
+problems.push(...(await verifyShift(publicJson)));
 const assets = {
   "index.html": "docs/index.html",
   "watch.html": "runs/night-04/index.html",
@@ -101,6 +102,8 @@ const assets = {
   "night.html": "runs/night-01/index.html",
   "unplug.html": "runs/unplug-01/index.html",
   "NightOps.mp4": "docs/NightOps.mp4",
+  "night-06.jsonl": "runs/night-06/events.jsonl",
+  "night-06.json": "runs/night-06/handover.json",
 };
 for (const [file, path] of Object.entries(assets)) {
   const response = await fetch(site + file, {

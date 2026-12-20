@@ -6,11 +6,9 @@ import { randomUUID } from "node:crypto";
 import { Ledger, hash } from "../src/ledger.ts";
 import { exercise, mutate, target } from "./boundary.ts";
 import { join } from "node:path";
-import { adviser } from "../src/shift.ts";
 import { checkPatch, verifyIsolated } from "../src/repair.ts";
 import { propose } from "../src/worker.ts";
 import { exportRun } from "../src/report.ts";
-import { runTeam } from "../src/team.ts";
 import { runId } from "../src/run-id.ts";
 import { resolveExecutable } from "../src/executable.ts";
 
@@ -23,6 +21,11 @@ const { values } = parseArgs({
   },
 });
 const id = runId(values["run-id"] ?? randomUUID());
+// Reject invalid CLI input before loading Omega and the provider SDK.
+const [{ adviser }, { runTeam }] = await Promise.all([
+  import("../src/shift.ts"),
+  import("../src/team.ts"),
+]);
 const source = readFileSync(target, "utf8");
 const ledger = new Ledger(".nightops", {
   id,
