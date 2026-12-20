@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { z } from "zod";
 import { resolveExecutable } from "../src/executable.ts";
 import { execFileSync } from "node:child_process";
+import { checkDraft } from "./draft-evidence.ts";
 import { checkNight } from "./night-evidence.ts";
 import { audit } from "../src/audit.ts";
 import { loadConfig } from "../src/config.ts";
@@ -47,11 +48,21 @@ const review = z
     state: z.string(),
     draft: z.boolean(),
     merged: z.boolean(),
-    head: z.object({ sha: z.string() }),
+    head: z.object({ sha: z.string().regex(/^[0-9a-f]{40}$/) }),
   })
   .parse(await publicJson(repo + "/pulls/14"));
 if (review.state !== "open" || review.merged || !review.draft || review.head.sha !== draft?.digest)
   problems.push("Runtime draft state or commit changed");
+const file = z
+  .object({ encoding: z.literal("base64"), type: z.literal("file"), content: z.string() })
+  .parse(await publicJson(repo + "/contents/examples/rooms/src/http.ts?ref=" + review.head.sha));
+problems.push(
+  ...checkDraft(
+    receipts("night-02"),
+    review.head.sha,
+    Buffer.from(file.content, "base64").toString("utf8"),
+  ),
+);
 console.log("night-04", overnight.length, "receipts · draft #14", review.head.sha);
 if (current.ci !== "success") problems.push("CI has not passed on main");
 if (current.gate !== "OK" || !current.analysisId) problems.push("Missing passing gate on main");
@@ -87,5 +98,5 @@ if (problems.length) {
   process.exitCode = 1;
 } else
   console.log(
-    "Public CI, Sonar gate, license, local overnight audit and deployed demo files passed.",
+    "Public CI, Sonar gate, license, published draft digest, overnight audit and deployed demo files passed.",
   );

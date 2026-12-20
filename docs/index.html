@@ -22,7 +22,7 @@ p{color:#b9c6dc;margin:10px 0 24px;max-width:680px}.hero p{max-width:55%}
 .metrics{display:grid;grid-template-columns:repeat(4,1fr);border-block:1px solid #31425f;padding:27px 0;gap:24px}
 .metrics strong{display:block;font-size:clamp(29px,3.2vw,44px);letter-spacing:-.05em;line-height:1.35}
 .metrics span{font-size:15px;color:#b9c6dc}
-section{margin:58px 0}video{display:block;width:100%;aspect-ratio:16/9;border-radius:16px;border:1px solid #31425f;background:#091329}
+section{margin:58px 0}video{display:block;width:100%;aspect-ratio:8/5;border-radius:16px;border:1px solid #31425f;background:#091329}
 .chapters{justify-content:flex-start;gap:10px;margin:16px 0}
 .chapters button{color:#c3d4ee;border:1px solid #31425f;border-radius:6px;background:#11203b;padding:9px 13px;cursor:pointer;text-transform:none}
 .chapters button:hover{color:#7ee7c9;border-color:#7ee7c9}
@@ -48,40 +48,40 @@ footer{padding-block:28px 52px;border-top:1px solid #31425f;font-size:14px;color
 <path fill="#172a4b" d="M0 251 154 283 296 260 385 278 540 230V400H0Z"/>
 <path fill="#091329" d="M0 295 200 323 307 286 474 322 540 278V420H0Z"/>
 </svg>
-<div class="tag">Night shift &nbsp; / &nbsp; 19 Dec 2026 &nbsp; / &nbsp; IST</div>
-<h1>Morning<br>handover</h1>
-<p>NightOps watched a booking service through the night. GitHub Actions stayed green. A separate check after Sonar import passed with zero open findings.</p>
-<a class="btn" href="#demo">▶ &nbsp; Watch the 1m 50s demo</a> &nbsp; <a href="console/">Explore mission control ↗</a>
+<div class="tag">Night shift &nbsp; / &nbsp; 19–20 Dec 2026 &nbsp; / &nbsp; IST</div>
+<h1>One booking.<br>Two keys.</h1>
+<p>A booking succeeded. Retrying it returned 409. With CI and SonarQube green, NightOps caught a split UTF-8 character and opened a verified one-line draft for human review.</p>
+<a class="btn" href="#demo">▶ &nbsp; Watch the 2m 11s demo</a> &nbsp; <a href="console/#morning">Open morning report ↗</a>
 </div>
 <div class="metrics">
-<div><strong>6h 15m</strong><span>Uninterrupted run</span></div>
-<div><strong>74 / 75</strong><span>GitHub scans completed</span></div>
-<div><strong>13 / 13</strong><span>Contract checks passed</span></div>
-<div><strong><a href="https://sonarcloud.io/dashboard?id=Manav9547_nightops&amp;branch=main">Passed ↗</a></strong><span>Sonar gate · 13:06 IST</span></div>
+<div><strong>8h 00m</strong><span>Uninterrupted run</span></div>
+<div><strong>177 / 193</strong><span>GitHub scans completed</span></div>
+<div><strong>17 / 17</strong><span>Contract checks passed</span></div>
+<div><strong><a href="https://sonarcloud.io/dashboard?id=Manav9547_nightops&amp;branch=main">Passed ↗</a></strong><span>Sonar gate on main</span></div>
 </div>
 <section class="grid">
-<article><div class="tag">01 &nbsp; / &nbsp; Live · Read-only</div><h2>One missed poll</h2>
-<p>Omega recorded a TypeError at 09:14 IST. The next scan succeeded. The longest interval between successful observations was 599.851 seconds.</p>
-<p>All 74 completed polls returned 404 for Sonar before import. No repair PRs were opened. <a href="https://github.com/Manav9547/nightops/blob/main/runs/sonar-01.jsonl">See the later check on 21bf514 ↗</a></p>
-<a href="night.html">Inspect 173 receipts →</a></article>
-<article><div class="tag">02 &nbsp; / &nbsp; Lab · Real Tirion fix</div><h2>One proposal survived</h2>
-<p>A boundary bug made adjacent room bookings conflict. Tirion proposed a fix. We killed the process after it saved the patch.</p>
-<p>Inspector resumed with the same digest, ran the Docker checks and passed. The lab made no remote writes.</p>
-<a href="unplug.html">Follow the recovery →</a></article>
+<article><div class="tag">01 &nbsp; / &nbsp; Night 02 · Repair</div><h2>Why Zürich failed</h2>
+<p>The sample service decoded each HTTP chunk separately. When ü arrived in two pieces, the stored key changed. A retry with the original key conflicted.</p>
+<p>Omega handed the evidence to Tirion. Docker verified a fix twice, and both remote checks passed. The draft remains open. Hibernation later interrupted this run.</p>
+<a href="https://github.com/Manav9547/nightops/pull/14/files">Review draft #14 →</a> &nbsp; <a href="repair.html">See the trace ↗</a></article>
+<article><div class="tag">02 &nbsp; / &nbsp; Night 04 · Read-only</div><h2>Eight hours on watch</h2>
+<p>From 11:37 PM to 7:37 AM IST, 177 completed polls checked the same passing Sonar analysis. NightOps recovered from 16 missed polls. Its longest gap was 7 minutes and 38 seconds.</p>
+<p>This separate shift recorded 398 receipts and no new incidents. All 17 checks of the booking contract passed.</p>
+<a href="console/">Explore the console →</a> &nbsp; <a href="watch.jsonl">Raw log ↗</a></article>
 </section>
 <section id="demo">
 <div class="tag">03 &nbsp; / &nbsp; Demo</div><h2>From failure to verification</h2>
-<p>Silent, captioned replay of recorded command output and run data. Time jumps are condensed. The overnight run, recovery lab and post-import scan are separate.</p>
+<p>Captioned screen recording with condensed waits. Watch Tirion build the verifier, replay the original repair and interrupt a local worker. The recovery lab and eight-hour watch are separate. <a href="https://github.com/Manav9547/nightops/blob/main/docs/transcript.md">Read the transcript ↗</a></p>
 <video controls playsinline preload="metadata" aria-label="NightOps demonstration with on-screen captions" src="NightOps.mp4"></video>
 <div class="chapters">
-<button data-time="7">0:07 · Tirion</button><button data-time="17">0:17 · The bug</button><button data-time="37">0:37 · Process kill</button><button data-time="47">0:47 · Recovery</button><button data-time="68">1:08 · Overnight</button><button data-time="90">1:30 · Sonar gate</button>
+<button data-time="6">0:06 · The bug</button><button data-time="13">0:13 · Tirion</button><button data-time="29">0:29 · Omega</button><button data-time="49">0:49 · Draft PR</button><button data-time="72">1:12 · Process kill</button><button data-time="101">1:41 · Overnight</button>
 </div>
 </section>
 <section><div class="tag">04 &nbsp; / &nbsp; Reproduce</div><h2>Try the checkpoint test</h2>
 <p>Use Node 24.24.0 in a clean clone. Run <code>npm ci</code> and <code>npm run test:recovery</code> for the controlled test. Run <code>npm run verify:submission</code> to check the current gate and deployed files. The model-backed version needs Tirion and Docker.</p>
 <div class="links"><a href="https://github.com/Manav9547/nightops#pull-the-plug">Follow the judge guide ↗</a><a href="https://github.com/Manav9547/nightops/tree/main/runs">Inspect raw evidence files ↗</a></div></section>
 </main>
-<footer><span>NightOps · Manav Jindal</span><a href="https://github.com/Manav9547/nightops/commit/8e4f406f6ad05403f536bc23d16dcbd6afdc92d4">Runtime 8e4f406 ↗</a></footer>
+<footer><span>NightOps · Manav Jindal</span><a href="https://github.com/Manav9547/nightops/commit/b4b138dfc00da2c9838fef9feded24e34264fb24">Runtime b4b138d ↗</a></footer>
 <script>
 const video=document.querySelector("video");
 for (const button of document.querySelectorAll("[data-time]"))button.addEventListener("click",()=>{video.currentTime=Number(button.dataset.time);video.play()});

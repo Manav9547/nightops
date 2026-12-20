@@ -52,10 +52,14 @@ This path requires clean Actions, no open findings and a passing Sonar analysis 
 
 ## Verify the handover
 
-Use `node src/cli.ts report --mode live --run-id night01` to regenerate local exports. Use `node src/cli.ts audit --mode live --run-id night01` for continuity. The archived HTML handovers were regenerated with a hash-based content security policy after the run. Only the HTML checksum changed in each manifest. The original receipts, Markdown and summaries are unchanged. For a downloaded evidence directory run the following from the repo root.
+The [current watch](../runs/night-04/) lasted 8 hours and 10 seconds. To reproduce its schedule on a clean checkout with a configured Tirion CLI, run `node src/cli.ts shift --mode live --duration 28810s --interval 150s --run-id fresh-watch`. The 193 polls include the first and final observations. Keep the host powered, awake and online. The read-only command does not publish drafts.
+
+Run `npm run verify:submission` on current main to pair each successful scan with a Sonar receipt, check distinct Omega runs, and compare the draft source with the proposed and tested digest. The check also expects [draft #14](https://github.com/Manav9547/nightops/pull/14) to remain open at its original head. A later human decision can change that status.
+
+Use `node src/cli.ts report --mode live --run-id night01` to regenerate local exports. Use `node src/cli.ts audit --mode live --run-id night01` for continuity. The first night and recovery lab HTML handovers were regenerated with a hash-based content security policy after the run. Only the HTML checksum changed in each manifest. The original receipts, Markdown and summaries are unchanged. For a downloaded evidence directory run the following from the repo root.
 
 ```sh
-node --input-type=module -e "import {audit} from './src/audit.ts'; const issues=audit('runs/night-01'); console.log(issues); process.exitCode=Number(issues.length>0)"
+node --input-type=module -e "import {audit} from './src/audit.ts'; const issues=audit('runs/night-04'); console.log(issues); process.exitCode=Number(issues.length>0)"
 ```
 
 The audit checks the manifest, summary, regenerated presentations, timestamps, run identity, monotonic sequence and observation gaps. It requires a continuous live interval of at least six hours with at least 72 successful GitHub scans. Review Sonar coverage, role outcomes, model use and the submitted main revision separately. Hashes detect changes against a supplied manifest. They cannot prove autonomy or who ran the process.
