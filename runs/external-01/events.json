@@ -1,0 +1,262 @@
+[
+  {
+    "seq": 1,
+    "utc": "2026-12-20T07:34:24.359Z",
+    "role": "Sentinel",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "Checking GitHub and Sonar revision 6a67c1a0d",
+    "digest": ""
+  },
+  {
+    "seq": 2,
+    "utc": "2026-12-20T07:34:44.375Z",
+    "role": "Detective",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "typescript:S2871 at frontend/src/components/KnowledgeExplorerPage.tsx:72",
+    "digest": ""
+  },
+  {
+    "seq": 3,
+    "utc": "2026-12-20T07:35:04.031Z",
+    "role": "Omega",
+    "action": "advisory",
+    "outcome": "completed",
+    "ms": 19602,
+    "detail": "Tirion advisory text withheld",
+    "digest": "86bcd55de1cac18851b2d9e5c48a51d8dd78645f57f526f1b9bf7f1da750ffaf"
+  },
+  {
+    "seq": 4,
+    "utc": "2026-12-20T07:35:04.038Z",
+    "role": "Engineer",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "Requesting one edit from Tirion",
+    "digest": ""
+  },
+  {
+    "seq": 5,
+    "utc": "2026-12-20T07:35:16.301Z",
+    "role": "Engineer",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "TypeScript syntax policy passed",
+    "digest": ""
+  },
+  {
+    "seq": 6,
+    "utc": "2026-12-20T07:35:16.344Z",
+    "role": "Inspector",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "Creating isolated npm dependency volume",
+    "digest": ""
+  },
+  {
+    "seq": 7,
+    "utc": "2026-12-20T07:42:29.123Z",
+    "role": "Inspector",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "Dependencies installed without lifecycle scripts",
+    "digest": ""
+  },
+  {
+    "seq": 8,
+    "utc": "2026-12-20T07:42:29.124Z",
+    "role": "Inspector",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "Running baseline tests offline",
+    "digest": ""
+  },
+  {
+    "seq": 9,
+    "utc": "2026-12-20T07:45:37.627Z",
+    "role": "Sentinel",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "Checking GitHub and Sonar revision 6a67c1a0d",
+    "digest": ""
+  },
+  {
+    "seq": 10,
+    "utc": "2026-12-20T07:45:49.154Z",
+    "role": "Omega",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "Retrying failed verification with saved artifacts",
+    "digest": ""
+  },
+  {
+    "seq": 11,
+    "utc": "2026-12-20T07:45:49.166Z",
+    "role": "Detective",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "typescript:S2871 at frontend/src/components/KnowledgeExplorerPage.tsx:72",
+    "digest": ""
+  },
+  {
+    "seq": 12,
+    "utc": "2026-12-20T07:45:49.209Z",
+    "role": "Engineer",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "Restoring the saved Tirion edit",
+    "digest": ""
+  },
+  {
+    "seq": 13,
+    "utc": "2026-12-20T07:45:49.258Z",
+    "role": "Engineer",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "TypeScript syntax policy passed",
+    "digest": ""
+  },
+  {
+    "seq": 14,
+    "utc": "2026-12-20T07:45:49.302Z",
+    "role": "Inspector",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "Creating isolated npm dependency volume",
+    "digest": ""
+  },
+  {
+    "seq": 15,
+    "utc": "2026-12-20T07:46:17.053Z",
+    "role": "Inspector",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "Dependencies installed without lifecycle scripts",
+    "digest": ""
+  },
+  {
+    "seq": 16,
+    "utc": "2026-12-20T07:46:17.092Z",
+    "role": "Inspector",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "Running baseline tests offline",
+    "digest": ""
+  },
+  {
+    "seq": 17,
+    "utc": "2026-12-20T07:46:24.836Z",
+    "role": "Inspector",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "Baseline: 63 tests passed",
+    "digest": ""
+  },
+  {
+    "seq": 18,
+    "utc": "2026-12-20T07:46:24.837Z",
+    "role": "Inspector",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "Running candidate tests offline",
+    "digest": ""
+  },
+  {
+    "seq": 19,
+    "utc": "2026-12-20T07:46:32.954Z",
+    "role": "Inspector",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "Candidate: 63 tests passed",
+    "digest": ""
+  },
+  {
+    "seq": 20,
+    "utc": "2026-12-20T07:46:33.743Z",
+    "role": "Inspector",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "Both production builds passed",
+    "digest": ""
+  },
+  {
+    "seq": 21,
+    "utc": "2026-12-20T07:46:33.744Z",
+    "role": "Inspector",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "Rechecking the finding with SonarQube",
+    "digest": ""
+  },
+  {
+    "seq": 22,
+    "utc": "2026-12-20T07:47:16.781Z",
+    "role": "Inspector",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "SonarQube confirmed removal · 2 → 1 findings",
+    "digest": ""
+  },
+  {
+    "seq": 23,
+    "utc": "2026-12-20T07:47:16.801Z",
+    "role": "Reporter",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "Preparing the patch and review evidence",
+    "digest": ""
+  },
+  {
+    "seq": 24,
+    "utc": "2026-12-20T07:47:32.661Z",
+    "role": "Omega",
+    "action": "advisory",
+    "outcome": "completed",
+    "ms": 15853,
+    "detail": "Tirion advisory text withheld",
+    "digest": "cc84b21b71971dd553f7ab89802bf814d1a15f6c59ba6a95cf834fb20d0cee45"
+  },
+  {
+    "seq": 25,
+    "utc": "2026-12-20T07:47:36.796Z",
+    "role": "Publisher",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "Reconciling the draft against GitHub",
+    "digest": ""
+  },
+  {
+    "seq": 26,
+    "utc": "2026-12-20T07:47:58.068Z",
+    "role": "Reporter",
+    "action": "project",
+    "outcome": "progress",
+    "ms": 0,
+    "detail": "Draft pending remote checks and human review",
+    "digest": ""
+  }
+]

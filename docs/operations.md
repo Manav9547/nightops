@@ -36,7 +36,7 @@ To pause between checks create `.nightops/PAUSE`. The scheduler stops at the nex
 
 ## Write gate
 
-The supported target is the pinned repository and its main push workflow. Pull request text never supplies instructions. Only enable `--write` after reviewing the checkout, checking the project integration and building the Docker verifier from that exact revision. The reservation publisher requires a separate repository-scoped `GITHUB_PUBLISH_TOKEN` with contents and PR writes and no workflow administration. Tokens are separated at the worker subprocess boundary. The controller and publisher share a trusted process. Use a dedicated host.
+For the original booking shift, the supported target is the pinned repository and its main push workflow. Pull request text never supplies instructions. Only enable `--write` after reviewing the checkout, checking the project integration and building the Docker verifier from that exact revision. The reservation publisher requires a separate repository-scoped `GITHUB_PUBLISH_TOKEN` with contents and PR writes and no workflow administration. Tokens are separated at the worker subprocess boundary. The controller and publisher share a trusted process. Use a dedicated host.
 
 For the reservation workflow, only a current, reproducible Actions failure can trigger a candidate. The current implementation correlates failures at workflow level, so check the original job log during review. A missing or stale Sonar verdict blocks writing. A rejected candidate stays local. The worker can only replace a unique substring of `examples/rooms/src/rooms.ts`. Static checks bound the diff to 100 added plus deleted lines and restrict imports. This lexical check cannot prove safety. The verifier streams code to a non-root, network-disabled container by immutable image ID with a temporary filesystem, no host mounts and resource limits.
 
@@ -65,3 +65,53 @@ node --input-type=module -e "import {audit} from './src/audit.ts'; const issues=
 The audit checks the manifest, summary, regenerated presentations, timestamps, run identity, monotonic sequence and observation gaps. It requires a continuous live interval of at least six hours with at least 72 successful GitHub scans. Review Sonar coverage, role outcomes, model use and the submitted main revision separately. Hashes detect changes against a supplied manifest. They cannot prove autonomy or who ran the process.
 
 Only copy a reviewed report directory into `runs/`. Keep SQLite files, raw prompts, provider traces and tokens private. Lab-only transcripts are supplementary evidence outside the five generated report files.
+
+## External repositories
+
+Open [Repositories](https://manav9547.github.io/nightops/console/#repositories) and enter an `owner/repo` or a full public GitHub URL. GitHub Pages reads GitHub directly from the browser, subject to its anonymous API limit. Cloud requests can also fail due to browser restrictions. Unavailable or outdated results stay unconfirmed. Use the local console for repairs.
+
+### Start a local inspection
+
+From a clean checkout with Node 24.24.0 installed, run the following commands.
+
+```sh
+npm ci --ignore-scripts
+node lab/inspect.ts Manav9547/company-brain
+npm run dashboard
+```
+
+Visit [the local watchlist](http://127.0.0.1:4317/#repositories). Add up to eight public projects. A custom SonarQube Cloud key overrides the default `owner_repo`. The watch switch rechecks the default branch, GitHub Actions and Sonar every five minutes while the browser is running. It spends no model credits. The browser saves repository names and optional keys, then refreshes the results on reload. Browsers may throttle background tabs.
+
+For higher read limits, sign in to GitHub CLI and set `NIGHTOPS_GH_READ=1` before starting the server. Scanning and repairing require an authenticated `gh` even when anonymous onboarding succeeds. The local controller uses the signed-in account. Run it on a trusted computer.
+
+### Run a repair without publishing
+
+Choose the detected npm package and a supported finding from a matching analysis. Select **Verify patch** and confirm to send a short public code excerpt to your configured Tirion CLI. A cloud-sourced patch without a rescan is a proposal with local test results. The console shows no claim of remote verification. Download the patch, check it against the pinned commit with `git apply --check nightops-repair.patch` and review before applying it.
+
+For an independent local analysis, use Docker with Linux containers. The following commands create a dedicated SonarQube Community Build instance. Use a free loopback port 19000, at least 6 GB of Docker memory and a fresh network. If those names already exist, check their ownership before using them.
+
+```sh
+docker network create nightops-quality
+docker run -d --name nightops-sq --network nightops-quality --memory=3800m -p 127.0.0.1:19000:9000 sonarqube@sha256:823d10b1fb7b1524c9abd339f13caefbe52a5d1e26f5b3d436099b0aa7e941dc
+docker pull sonarsource/sonar-scanner-cli@sha256:8bb84373f00346f9a579adb7ccb2999f8cd050ab7167fa9ae08a16069de03c84
+```
+
+Sign in at [the new local instance](http://127.0.0.1:19000) using the initial admin login, change its password and generate a short-lived user token under **My Account → Security** with permission to create and analyze local projects. Keep the token in the shell that runs the console. Treat the scanner and local Docker daemon as trusted. No app tests receive this token. In PowerShell 7 use the following commands.
+
+```powershell
+$env:NIGHTOPS_LOCAL_SONAR = "1"
+$env:NIGHTOPS_LOCAL_TOKEN = Read-Host "Local Sonar token" -MaskInput
+$env:NIGHTOPS_GH_READ = "1"
+npm run dashboard
+```
+
+On macOS or Linux export the same variables from a private shell before launch. Select **Scan locally** on the npm package. The scanner receives JS and TS sources from that package's `src/` directory, without repository settings or a host mount. For the recorded [Company Brain run](../runs/external-01/), we chose `frontend`, then the issue on line 72. The package and findings may change over time. Click **Verify patch** for a no-write run. Local analysis results and downloaded images persist until you clean up. Revoke the token when finished and stop the dedicated container with `docker stop nightops-sq`.
+
+### Boundaries and recovery
+
+- Discovery looks for shallow manifests for JavaScript, TypeScript, Python, Go, Rust and Java. Framework identification is a hint. Repair currently supports JS and TS source under `src/`, a registry-only npm v3 lock and a recognized Vitest, Jest or Node test command. The package must fit within 200 files and 10 MB of supported text. Monorepo workspaces, linked files, custom installers, binaries and arbitrary shell commands can block verification.
+- The first 100 matching issues are inspected. A local rescan needs complete results. Candidate rules are S2871 for a typed string set, S6759 for inline React component props and S7773 for unshadowed numeric parsing. A syntax check can still reject a candidate on a supported rule. Manual inspection is needed for unsupported forms, missing checks, partial results or failed verification.
+- The verifier sends a filtered lock and dependency manifest to a fresh Docker volume for `npm ci --ignore-scripts`. Two separate network-disabled containers run the selected tests and any supported build. They receive no host mounts or operator credentials. Repository tests are untrusted and may be incomplete. Run only projects you trust on a dedicated Docker host. Matching counts cannot prove all behavior.
+- A rerun against the same analysis and issue reuses saved artifacts from `.nightops/projects/`. A changed commit or stale analysis stops publication. There is no automatic merge. The repository watch switch observes only. Every external repair starts from an explicit action.
+- For a draft, set `NIGHTOPS_DRAFT_REPO` to one exact personal public repository you control before starting the local server. Use a narrowly scoped GitHub identity. The **Open draft** control requires a matching local analysis and confirmation. The writer checks owner, admin access, source and default branch, reconciles the deterministic branch and creates a draft only after local verification. Clear the variable and restart after the run. This is independent of the sample shift's `--write` option.
+- The CLI equivalent is `node lab/project.ts owner/repo frontend scan`, then `node lab/project.ts owner/repo frontend patch local:PROJECT_KEY ISSUE_ID`. Use an empty string for the repository root. Use the returned key and issue identifier. The explicit `draft` action requires the same operator opt-in. Missing remote checks stay pending.

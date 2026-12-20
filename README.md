@@ -2,6 +2,14 @@
 
 [![GitHub Actions](https://github.com/Manav9547/nightops/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Manav9547/nightops/actions/workflows/ci.yml) [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=Manav9547_nightops&metric=alert_status)](https://sonarcloud.io/dashboard?id=Manav9547_nightops&branch=main) · [MIT license](LICENSE) · [Recovery trace](runs/unplug-01/terminal.jsonl) · [Operating guide](docs/operations.md)
 
+**NightOps monitors public GitHub repositories and turns a supported finding into a tested draft for human review.** Add a repository, inspect its test plan and follow Omega and Tirion from diagnosis to a one-file diff.
+
+[Connect a GitHub repository](https://manav9547.github.io/nightops/console/#repositories) · [Replay the external repair](https://manav9547.github.io/nightops/console/#external) · [Watch the demo](https://manav9547.github.io/nightops/#demo)
+
+## Two real drafts
+
+**Company Brain** is a separate GitHub project. NightOps found its nested TypeScript and Vite frontend and used local SonarQube to flag two string sorts. The first verification stopped before publication. The retry reused the saved Tirion edit. Both builds and all 63 tests passed on the original and patched versions. Scanning the [actual draft commit](https://github.com/Manav9547/company-brain/pull/1/files) confirmed one finding cleared and one remained. Remote checks are unconfirmed. [Review the evidence](runs/external-01/).
+
 **A booking worked once. Its retry returned 409.** Both requests contained the same key, `Zürich`. The HTTP handler decoded each chunk separately, so a network split inside `ü` corrupted the stored key. CI and SonarQube were green.
 
 NightOps uses Omega to coordinate five roles and two Tirion reviewers. Its transport probe reproduced the error in the sample service. Tirion proposed one line. Inspector checked the exact candidate in Docker, then the publisher opened [draft #14](https://github.com/Manav9547/nightops/pull/14/files). GitHub Actions and SonarQube passed on the draft. A human decides whether to merge.
@@ -19,12 +27,12 @@ npm run dashboard
 
 Open **http://127.0.0.1:4317**. The first launch installs the web dependencies and builds the client. For subsequent launches use `node src/dashboard.ts` until the UI changes.
 
-- **Run scan** checks real GitHub, SonarQube and the local booking contract in dry-run mode. **Start shift** also offers a seven-hour watch and a single live Tirion review. Only the live review uses model quota and requires a configured Tirion CLI.
+- **Run scan** checks real GitHub, SonarQube and the local booking contract in dry-run mode. **Start shift** also offers a seven-hour watch and a single live Tirion review. Live reviews and external repairs use model quota and require a configured Tirion CLI.
 - **Recovery lab** runs the controlled booking regression. Click **Interrupt process** when the checkpoint appears, then **Resume at Inspector**. Keep the server running until recovery finishes.
 - Select a character to inspect its receipts. Search or pause the activity feed, inspect individual events or download JSONL. The browser remembers recent jobs for this page session. Refresh reconnects to the server’s current job.
-- The local server accepts only loopback controls and never enables PR publication. GitHub Pages offers recorded replays only. The initial view shows the archived eight-hour watch until a new job starts.
+- **Repositories** keeps a watchlist of up to eight public projects. Pages offers live public inspection and a recorded repair. The local runner can verify selected findings in supported npm packages. Draft publication requires an explicit single-repository opt-in. [Set up local SonarQube and review limits](docs/operations.md#external-repositories).
 
-Tirion implemented the console server and ledger notifications. Codex built the React interface using shadcn/ui patterns and Radix primitives, and integrated and tested the controls.
+Tirion implemented the console server, ledger notifications, discovery, npm sandbox, syntax checks, repair log and evidence checker. Codex built the React interface using shadcn/ui patterns and Radix primitives, and integrated the provider clients, repair workflow, publisher and operator controls.
 
 ## Recorded night shift
 
@@ -37,7 +45,7 @@ The [eight-hour watch](runs/night-04/) ran unattended from 23:37:05 IST on Decem
 | Reservation contract | 17 passes |
 | Continuity | 398 receipts, no resume or intervention, zero new incidents |
 
-The draft came from [night-02](runs/night-02/events.jsonl#L7-L22), a separate write-enabled run. The sample defect was identified during development. The worker independently detected it with the new diagnostic, reproduced it twice, generated the patch and verified it before publication. [The original draft head](https://github.com/Manav9547/nightops/commit/4df41a5504dfd9461d5eeb99d53095f5fb491711) is deliberately unmerged. Recheck against current main before considering any merge.
+The booking draft came from [night-02](runs/night-02/events.jsonl#L7-L22), a separate write-enabled run. The sample defect was identified during development. The worker independently detected it with the new diagnostic, reproduced it twice, generated the patch and verified it before publication. [The original draft head](https://github.com/Manav9547/nightops/commit/4df41a5504dfd9461d5eeb99d53095f5fb491711) is deliberately unmerged. Recheck against current main before considering any merge.
 
 Hibernation interrupted night-02 after the PR checks. A reboot interrupted [night-03](runs/night-03/events.jsonl). Neither contributes time to night-04. The controlled [crash test](#pull-the-plug) uses a separate boundary error in a disposable service copy.
 

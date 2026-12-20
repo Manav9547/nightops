@@ -1,0 +1,41 @@
+{
+  "provider": "SonarQube Community Build 26.12.0.136340",
+  "scope": "frontend/src JavaScript and TypeScript",
+  "base": {
+    "sha": "6a67c1a0d3eff8db6851b97d90d6c12f3d15930a",
+    "analysis": "290e992c-4cd0-4958-ab4e-4ffa5bc2de1d",
+    "gate": "OK",
+    "findings": [
+      {
+        "id": "c7b8326c-e012-4b26-a285-54c0183d2f2c",
+        "rule": "typescript:S2871",
+        "path": "frontend/src/components/KnowledgeExplorerPage.tsx",
+        "line": 72,
+        "severity": "CRITICAL"
+      },
+      {
+        "id": "07382349-36de-4a7d-bdae-d23892187a4f",
+        "rule": "typescript:S2871",
+        "path": "frontend/src/components/KnowledgeExplorerPage.tsx",
+        "line": 76,
+        "severity": "CRITICAL"
+      }
+    ],
+    "total": 2
+  },
+  "draft": {
+    "analysis": "b8058d40-e272-415e-a81e-a61850fb2dca",
+    "gate": "OK",
+    "findings": [
+      {
+        "id": "fb115023-e146-489e-883c-1be4dc07b679",
+        "rule": "typescript:S2871",
+        "path": "frontend/src/components/KnowledgeExplorerPage.tsx",
+        "line": 76,
+        "severity": "CRITICAL"
+      }
+    ],
+    "total": 1,
+    "sha": "1cef42c8e82aacd3ee2094988338b90120d6a295"
+  }
+}
