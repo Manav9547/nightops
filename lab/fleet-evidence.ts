@@ -10,7 +10,7 @@ const sha = (v: unknown) => typeof v === "string" && /^[a-f0-9]{40}$/.test(v);
 const digest = (v: unknown) => typeof v === "string" && /^[a-f0-9]{64}$/.test(v);
 const hash = (v: string) => createHash("sha256").update(v).digest("hex");
 const utc = (v: unknown): number =>
-  typeof v === "string" && /^\d{4}-\d\d-\d\dT.*Z$/.test(v) ? Date.parse(v) : NaN;
+  typeof v === "string" && /^\d{4}-\d\d-\d\dT.*Z$/.test(v) ? Date.parse(v) : Number.NaN;
 const parse = (v: unknown): Obj => {
   try {
     return typeof v === "string" ? obj(JSON.parse(v)) : {};
@@ -124,7 +124,7 @@ function checkObservations(
           ? value.slot
           : typeof row.detail === "string" && /^(0|[1-9]\d*)$/.test(row.detail)
             ? Number(row.detail)
-            : NaN;
+            : Number.NaN;
       const valid = count(slot) && slot < 96;
       require(valid && !slots.has(slot as number), `${repo.repo}: missing or duplicate poll slot`);
       if (valid) slots.add(slot);
