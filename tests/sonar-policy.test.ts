@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { Issue } from "../src/catalog.ts";
-import { validateChange } from "../src/sonar-policy.ts";
+import { typedSort, validateChange } from "../src/sonar-policy.ts";
 
 function issue(rule = "typescript:S6759", path = "src/Card.tsx", line = 1): Issue {
   return { id: "verified", rule, path, line, severity: "MINOR" };
@@ -195,6 +195,7 @@ test("sort requires evidence of string projection through the package's own type
   const types = (member: string) => ({
     "frontend/src/types.ts": "export interface Row { " + member + " }",
   });
+  assert.ok(typedSort(problem, { [problem.path]: before, ...types("label: string;") }));
   validateChange(problem, before, after, types("label: string;"));
   for (const files of [
     {},
@@ -203,6 +204,7 @@ test("sort requires evidence of string projection through the package's own type
     types("label?: string;"),
     types("label: string | null;"),
   ]) {
+    assert.ok(!typedSort(problem, { [problem.path]: before, ...files }));
     assert.throws(() => validateChange(problem, before, after, files));
   }
   assert.throws(() =>

@@ -218,9 +218,25 @@ test("Tirion receives each Omega instruction once, reuses durable answer and vet
   try {
     for (let i = 0; i < 2; i++) assert.equal((await adjudicate(db, tickets, fake)).selected, null);
     assert.equal(prompts.length, 2);
+    assert.doesNotMatch(prompts[0] ?? "", /approval is present/);
     assert.match(prompts[0] ?? "", /Rank the supplied/);
     assert.match(prompts[1] ?? "", /Review only/);
     assert.match(prompts[1] ?? "", /independent offline tests and a local rescan/);
+    const scoped = await adjudicate(
+      db,
+      tickets,
+      async (prompt) => {
+        prompts.push(prompt);
+        return prompts.length === 3 ? proposal() : review("a", false);
+      },
+      { repo: "demo/app", sha: "a".repeat(40), cloud: "cloud", local: "local" },
+    );
+    assert.equal(scoped.selected, null);
+    assert.equal(prompts.length, 4);
+    for (const text of prompts.slice(2)) {
+      assert.match(text, /approval is present for at most one unmerged draft in demo\/app/);
+      assert.match(text, /You may veto/);
+    }
   } finally {
     db.close();
     rmSync(dir, { recursive: true, force: true });

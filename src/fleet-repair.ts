@@ -6,6 +6,7 @@ import { inspect } from "./inspection.ts";
 import { hash, type Ledger } from "./ledger.ts";
 import { localScan } from "./local-scan.ts";
 import { prefix, snapshot } from "./project-github.ts";
+import { typedSort } from "./sonar-policy.ts";
 import { candidates, type RepairResult } from "./targets.ts";
 
 export type Published = RepairResult & { draft: { number: number; commit: string }; ref: string };
@@ -27,7 +28,22 @@ export async function attempt(db: Ledger, t: Target, p: Profile, canPublish: () 
   const eligible = candidates(local, root);
   const shared = tickets.filter((ticket) => eligible.some((i) => same(ticket, i)));
   if (!shared.length || local.sha !== p.sha) throw Error("Local and Cloud disagree");
-  const decision = await adjudicate(db, shared);
+  // Resolve the actual package types before asking the agents to weigh a sort.
+  const needsTypes = shared.some((i) => i.rule === "typescript:S2871");
+  const files = needsTypes
+    ? Object.fromEntries(
+        Object.entries(await snapshot(p, root, projectRead)).map(([path, text]) => [
+          prefix(root) + path,
+          text,
+        ]),
+      )
+    : {};
+  const screened = shared.filter((i) => i.rule !== "typescript:S2871" || typedSort(i, files));
+  if (!screened.length || !approved(t, p) || !canPublish())
+    throw Error("No authorized, type-checked candidate");
+  const scope = { repo, sha: p.sha, cloud: p.analysis, local: local.analysis };
+  db.event("Guard", repo, "screened", JSON.stringify({ ...scope, count: screened.length }));
+  const decision = await adjudicate(db, screened, undefined, scope);
   db.save("plan:" + repo, decision);
   const ticket = decision.selected;
   if (!ticket) {
