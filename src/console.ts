@@ -324,6 +324,11 @@ export function createConsole() {
       res.end();
       return;
     }
+    if (req.method === "GET" && path === "/api/fleet") {
+      const file = join(root, ".nightops", "fleet", "latest.json");
+      const body = await readFile(file, "utf8").catch(() => "null");
+      return reply(res, 200, JSON.parse(body));
+    }
     if (req.method === "GET" && path === "/api/state") return reply(res, 200, state);
     if (req.method === "GET" && path === "/api/events") {
       res.writeHead(200, {
