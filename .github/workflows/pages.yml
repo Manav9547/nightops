@@ -25,6 +25,8 @@ jobs:
           mkdir site
           cp -r web/dist site/console
           cp docs/index.html docs/NightOps.mp4 docs/operations.md site/
+          cp runs/night-06/events.jsonl site/night-06.jsonl
+          cp runs/night-06/handover.json site/night-06.json
           cp runs/night-04/index.html site/watch.html
           cp runs/night-04/events.jsonl site/watch.jsonl
           cp runs/night-02/index.html site/repair.html

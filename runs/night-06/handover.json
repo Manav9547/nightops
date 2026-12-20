@@ -1,0 +1,271 @@
+{
+  "meta": {
+    "id": "night-06",
+    "mode": "live",
+    "revision": "8e23437fd7cd1da809d32970fa0ccc4070ce08d3",
+    "started": "2026-12-20T13:16:41.159Z",
+    "configHash": "5c3f476c759fd3c573cc283a008c00ef72b22c9c1d6bac0406e97e6774b648d1"
+  },
+  "schedule": {
+    "boots": 1,
+    "missed": 0,
+    "failures": 18,
+    "elapsedMs": 28810002,
+    "continuousMs": 28809980.1294,
+    "complete": true,
+    "uninterrupted": true
+  },
+  "repos": [
+    {
+      "repo": "Manav9547/nightops",
+      "root": "",
+      "mode": "transport",
+      "latest": {
+        "slot": 95,
+        "checked": "2026-12-20T21:11:44.762Z",
+        "sha": "8e23437fd7cd1da809d32970fa0ccc4070ce08d3",
+        "ci": "success",
+        "gate": "OK",
+        "analysis": "4b38b7c1-f320-432f-ad02-6aad53f463f4",
+        "findings": 0,
+        "eligible": 0,
+        "execution": "workflow_run_145e0bb6-a098-4c02-a11d-05505f8c15ae"
+      },
+      "reviews": [
+        {
+          "number": 14,
+          "base": "b4b138dfc00da2c9838fef9feded24e34264fb24",
+          "observed": "2026-12-20T21:11:44.763Z",
+          "currentBase": false,
+          "commit": "4df41a5504dfd9461d5eeb99d53095f5fb491711",
+          "analysis": "2026-12-19T14:21:30+0000",
+          "gate": "OK",
+          "newIssues": 0,
+          "ci": "success",
+          "status": "verified"
+        }
+      ],
+      "replay": {
+        "number": 14,
+        "commit": "4df41a5504dfd9461d5eeb99d53095f5fb491711",
+        "base": "b4b138dfc00da2c9838fef9feded24e34264fb24",
+        "current": "8e23437fd7cd1da809d32970fa0ccc4070ce08d3",
+        "digest": "159ff5cf26751a48676b044b8d51fda61cf8c6a3ff4bfd7baf25d533ade46db3",
+        "retry": 409,
+        "control": true
+      }
+    },
+    {
+      "repo": "Manav9547/company-brain",
+      "root": "frontend",
+      "mode": "draft",
+      "latest": {
+        "slot": 95,
+        "checked": "2026-12-20T21:11:44.698Z",
+        "sha": "6a67c1a0d3eff8db6851b97d90d6c12f3d15930a",
+        "ci": "none",
+        "gate": "NONE",
+        "analysis": "ba843549-cb45-4ca2-b73b-a5c0487337ea",
+        "findings": 18,
+        "eligible": 2,
+        "execution": "workflow_run_17e97608-bd11-479a-9861-30e57be282e5"
+      },
+      "reviews": [
+        {
+          "number": 1,
+          "base": "6a67c1a0d3eff8db6851b97d90d6c12f3d15930a",
+          "observed": "2026-12-20T21:11:44.706Z",
+          "currentBase": true,
+          "commit": "1cef42c8e82aacd3ee2094988338b90120d6a295",
+          "analysis": "2026-12-20T09:26:29+0000",
+          "gate": "OK",
+          "newIssues": 0,
+          "ci": "none",
+          "status": "verified"
+        },
+        {
+          "number": 2,
+          "base": "6a67c1a0d3eff8db6851b97d90d6c12f3d15930a",
+          "observed": "2026-12-20T21:11:44.720Z",
+          "currentBase": true,
+          "commit": "b69deef0c3c63d156faff527b265b5f3b1758180",
+          "analysis": "2026-12-20T13:21:43+0000",
+          "gate": "OK",
+          "newIssues": 0,
+          "ci": "none",
+          "status": "verified"
+        }
+      ],
+      "decision": {
+        "execution": "workflow_run_10a1f296-9d71-401e-82f8-8dd3bb41f8bf",
+        "selected": {
+          "id": "AaKSxgy9J7EgO8WEUFWW",
+          "rule": "typescript:S2871",
+          "path": "frontend/src/components/KnowledgeExplorerPage.tsx",
+          "line": 76,
+          "severity": "CRITICAL",
+          "goal": "Use a concise two-argument arrow comparator with localeCompare for ascending alphabetical order on the reported line only. The collection must be a Set of strings."
+        },
+        "plan": "Limit the edit to the reported sort comparator: (a, b) => a.localeCompare(b). Require final AST validation, independent offline ordering tests, build where configured, local rescan, and a fresh publication check before drafting; never merge or deploy.",
+        "review": "The comparator-only attempt is justified by the established string Set type, provided final AST validation, independent offline ordering tests, configured build, local rescan, and a fresh publication check pass before drafting; never merge or deploy."
+      },
+      "repair": {
+        "issue": {
+          "id": "07382349-36de-4a7d-bdae-d23892187a4f",
+          "rule": "typescript:S2871",
+          "path": "frontend/src/components/KnowledgeExplorerPage.tsx",
+          "line": 76,
+          "severity": "CRITICAL"
+        },
+        "draft": {
+          "number": 2,
+          "commit": "b69deef0c3c63d156faff527b265b5f3b1758180"
+        },
+        "ref": "nightops/fix-5a17df96bbe080491fa6ccb647f76e4c737d897bb0bcb3127df33d0b1d9e5507",
+        "tests": 63,
+        "build": true,
+        "scan": {
+          "analysis": "cac3be36-77fc-45f1-b503-7b1865729a46",
+          "gate": "OK",
+          "before": 2,
+          "after": 1,
+          "revision": "62a599c3861f087386ea38206b08c5776063cb6a"
+        },
+        "execution": "workflow_run_35d3d073-3a37-4f3d-87dd-88312e83c989",
+        "digest": "ada3b3cc9bc43fa95ebf44390e19ecda1ae0bc9c42cdddf9fb432a8f098d18a6"
+      },
+      "confirmed": {
+        "commit": "b69deef0c3c63d156faff527b265b5f3b1758180",
+        "before": 2,
+        "after": 1,
+        "analysis": "8f691d3a-d093-4501-957f-f81cd6fa3825",
+        "gate": "OK",
+        "digest": "ada3b3cc9bc43fa95ebf44390e19ecda1ae0bc9c42cdddf9fb432a8f098d18a6"
+      }
+    }
+  ],
+  "updated": "2026-12-20T21:16:51.170Z",
+  "receipts": 302,
+  "recent": [
+    {
+      "seq": 291,
+      "utc": "2026-12-20T20:51:45.578Z",
+      "role": "Sentinel",
+      "action": "Manav9547/company-brain",
+      "outcome": "poll",
+      "ms": 4391,
+      "detail": "{\"slot\":91,\"checked\":\"2026-12-20T20:51:45.577Z\",\"sha\":\"6a67c1a0d3eff8db6851b97d90d6c12f3d15930a\",\"ci\":\"none\",\"gate\":\"NONE\",\"analysis\":\"ba843549-cb45-4ca2-b73b-a5c0487337ea\",\"findings\":18,\"eligible\":2,\"execution\":\"workflow_run_a31ec5c6-fcc5-4d5e-8d18-e7a8f0cfb9b0\"}",
+      "digest": "6331087f1c2f904296bdb984ed2ddbaab297b1020fa4749084d45f6375bf173d"
+    },
+    {
+      "seq": 292,
+      "utc": "2026-12-20T20:56:46.109Z",
+      "role": "Sentinel",
+      "action": "Manav9547/nightops",
+      "outcome": "poll",
+      "ms": 4929,
+      "detail": "{\"slot\":92,\"checked\":\"2026-12-20T20:56:46.108Z\",\"sha\":\"8e23437fd7cd1da809d32970fa0ccc4070ce08d3\",\"ci\":\"success\",\"gate\":\"OK\",\"analysis\":\"4b38b7c1-f320-432f-ad02-6aad53f463f4\",\"findings\":0,\"eligible\":0,\"execution\":\"workflow_run_152810cf-e0f0-4007-ab72-fb309f305ac7\"}",
+      "digest": "c3e53447c503f4ace012288cb12ba2e19b866ddcdbc63c84504d8ae81913c1a4"
+    },
+    {
+      "seq": 293,
+      "utc": "2026-12-20T20:56:46.124Z",
+      "role": "Sentinel",
+      "action": "Manav9547/company-brain",
+      "outcome": "poll",
+      "ms": 4943,
+      "detail": "{\"slot\":92,\"checked\":\"2026-12-20T20:56:46.124Z\",\"sha\":\"6a67c1a0d3eff8db6851b97d90d6c12f3d15930a\",\"ci\":\"none\",\"gate\":\"NONE\",\"analysis\":\"ba843549-cb45-4ca2-b73b-a5c0487337ea\",\"findings\":18,\"eligible\":2,\"execution\":\"workflow_run_6eb49883-ca4f-45ae-8230-1452452f8a52\"}",
+      "digest": "3db829c146321a2de0f76feead2bf2e919fe476eca106c62d90a61e6d57e526d"
+    },
+    {
+      "seq": 294,
+      "utc": "2026-12-20T21:01:45.203Z",
+      "role": "Sentinel",
+      "action": "Manav9547/company-brain",
+      "outcome": "poll",
+      "ms": 4023,
+      "detail": "{\"slot\":93,\"checked\":\"2026-12-20T21:01:45.202Z\",\"sha\":\"6a67c1a0d3eff8db6851b97d90d6c12f3d15930a\",\"ci\":\"none\",\"gate\":\"NONE\",\"analysis\":\"ba843549-cb45-4ca2-b73b-a5c0487337ea\",\"findings\":18,\"eligible\":2,\"execution\":\"workflow_run_1f3ab529-cf0b-4d04-a676-130929981057\"}",
+      "digest": "784b8f9bbc3db3743783edf622a77b5bd44919b305dabf2f4753be01f8ad869e"
+    },
+    {
+      "seq": 295,
+      "utc": "2026-12-20T21:01:45.215Z",
+      "role": "Sentinel",
+      "action": "Manav9547/nightops",
+      "outcome": "poll",
+      "ms": 4039,
+      "detail": "{\"slot\":93,\"checked\":\"2026-12-20T21:01:45.215Z\",\"sha\":\"8e23437fd7cd1da809d32970fa0ccc4070ce08d3\",\"ci\":\"success\",\"gate\":\"OK\",\"analysis\":\"4b38b7c1-f320-432f-ad02-6aad53f463f4\",\"findings\":0,\"eligible\":0,\"execution\":\"workflow_run_ba1c49c5-4015-4a0d-99dc-7f58d141ec30\"}",
+      "digest": "eaf13c9384274345811bbf237531905d80e743791dcf5784177208f9aa714709"
+    },
+    {
+      "seq": 296,
+      "utc": "2026-12-20T21:06:47.679Z",
+      "role": "Sentinel",
+      "action": "Manav9547/company-brain",
+      "outcome": "poll",
+      "ms": 6509,
+      "detail": "{\"slot\":94,\"checked\":\"2026-12-20T21:06:47.679Z\",\"sha\":\"6a67c1a0d3eff8db6851b97d90d6c12f3d15930a\",\"ci\":\"none\",\"gate\":\"NONE\",\"analysis\":\"ba843549-cb45-4ca2-b73b-a5c0487337ea\",\"findings\":18,\"eligible\":2,\"execution\":\"workflow_run_d0109c53-8cd2-4da9-a397-a5f40b8ed974\"}",
+      "digest": "e977a432b89dec7d641a5cd8fc7e16224ad97e254074c9cabd44a20f2470be24"
+    },
+    {
+      "seq": 297,
+      "utc": "2026-12-20T21:06:47.760Z",
+      "role": "Sentinel",
+      "action": "Manav9547/nightops",
+      "outcome": "poll",
+      "ms": 6591,
+      "detail": "{\"slot\":94,\"checked\":\"2026-12-20T21:06:47.759Z\",\"sha\":\"8e23437fd7cd1da809d32970fa0ccc4070ce08d3\",\"ci\":\"success\",\"gate\":\"OK\",\"analysis\":\"4b38b7c1-f320-432f-ad02-6aad53f463f4\",\"findings\":0,\"eligible\":0,\"execution\":\"workflow_run_a2cc763c-5f91-41c4-a032-3b64b68eced6\"}",
+      "digest": "c10ff03def5467c2cfbf4582a2cef0890b37557a958a4cdb6e7be7052a0e3650"
+    },
+    {
+      "seq": 298,
+      "utc": "2026-12-20T21:11:44.698Z",
+      "role": "Sentinel",
+      "action": "Manav9547/company-brain",
+      "outcome": "poll",
+      "ms": 3526,
+      "detail": "{\"slot\":95,\"checked\":\"2026-12-20T21:11:44.698Z\",\"sha\":\"6a67c1a0d3eff8db6851b97d90d6c12f3d15930a\",\"ci\":\"none\",\"gate\":\"NONE\",\"analysis\":\"ba843549-cb45-4ca2-b73b-a5c0487337ea\",\"findings\":18,\"eligible\":2,\"execution\":\"workflow_run_17e97608-bd11-479a-9861-30e57be282e5\"}",
+      "digest": "9d633f973137e2759be5cdd158bae5b6ebc378116b3a4822cff8e07d3ca09d4d"
+    },
+    {
+      "seq": 299,
+      "utc": "2026-12-20T21:11:44.762Z",
+      "role": "Sentinel",
+      "action": "Manav9547/nightops",
+      "outcome": "poll",
+      "ms": 3592,
+      "detail": "{\"slot\":95,\"checked\":\"2026-12-20T21:11:44.762Z\",\"sha\":\"8e23437fd7cd1da809d32970fa0ccc4070ce08d3\",\"ci\":\"success\",\"gate\":\"OK\",\"analysis\":\"4b38b7c1-f320-432f-ad02-6aad53f463f4\",\"findings\":0,\"eligible\":0,\"execution\":\"workflow_run_145e0bb6-a098-4c02-a11d-05505f8c15ae\"}",
+      "digest": "6efed24d1510db948c6f33bf493e416d1b5dbaa21bd2d86e1e9ddd7facc904e6"
+    },
+    {
+      "seq": 300,
+      "utc": "2026-12-20T21:11:48.211Z",
+      "role": "Reviewer",
+      "action": "Manav9547/company-brain",
+      "outcome": "verified",
+      "ms": 0,
+      "detail": "{\"number\":2,\"base\":\"6a67c1a0d3eff8db6851b97d90d6c12f3d15930a\",\"observed\":\"2026-12-20T21:11:44.720Z\",\"currentBase\":true,\"commit\":\"b69deef0c3c63d156faff527b265b5f3b1758180\",\"analysis\":\"2026-12-20T13:21:43+0000\",\"gate\":\"OK\",\"newIssues\":0,\"ci\":\"none\",\"status\":\"verified\"}",
+      "digest": ""
+    },
+    {
+      "seq": 301,
+      "utc": "2026-12-20T21:11:48.217Z",
+      "role": "Reviewer",
+      "action": "Manav9547/company-brain",
+      "outcome": "verified",
+      "ms": 0,
+      "detail": "{\"number\":1,\"base\":\"6a67c1a0d3eff8db6851b97d90d6c12f3d15930a\",\"observed\":\"2026-12-20T21:11:44.706Z\",\"currentBase\":true,\"commit\":\"1cef42c8e82aacd3ee2094988338b90120d6a295\",\"analysis\":\"2026-12-20T09:26:29+0000\",\"gate\":\"OK\",\"newIssues\":0,\"ci\":\"none\",\"status\":\"verified\"}",
+      "digest": ""
+    },
+    {
+      "seq": 302,
+      "utc": "2026-12-20T21:11:48.625Z",
+      "role": "Reviewer",
+      "action": "Manav9547/nightops",
+      "outcome": "verified",
+      "ms": 0,
+      "detail": "{\"number\":14,\"base\":\"b4b138dfc00da2c9838fef9feded24e34264fb24\",\"observed\":\"2026-12-20T21:11:44.763Z\",\"currentBase\":false,\"commit\":\"4df41a5504dfd9461d5eeb99d53095f5fb491711\",\"analysis\":\"2026-12-19T14:21:30+0000\",\"gate\":\"OK\",\"newIssues\":0,\"ci\":\"success\",\"status\":\"verified\"}",
+      "digest": ""
+    }
+  ]
+}

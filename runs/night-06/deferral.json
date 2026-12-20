@@ -1,0 +1,17 @@
+{
+  "meta": {
+    "id": "night-05",
+    "mode": "live",
+    "revision": "ca588b346acaba15d6b7bfcd9d41a03fa0954b5b",
+    "started": "2026-12-20T13:09:14.381Z",
+    "configHash": "5c3f476c759fd3c573cc283a008c00ef72b22c9c1d6bac0406e97e6774b648d1"
+  },
+  "complete": false,
+  "updated": "2026-12-20T13:14:20.720Z",
+  "decision": {
+    "execution": "workflow_run_4b952fd1-e0ec-4c4e-809a-2de6207c13cd",
+    "selected": null,
+    "plan": "Defer: trusted policy and explicit operator approval are absent. Before any repair, independently verify the Set contains only strings, run offline comparator tests, and perform a local rescan.",
+    "review": "Deferral is appropriate because trusted policy and explicit operator approval are absent; any later scoped repair requires independent offline tests and a local rescan."
+  }
+}

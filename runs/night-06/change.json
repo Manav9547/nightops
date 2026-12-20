@@ -1,0 +1,7 @@
+{
+  "sha": "6a67c1a0d3eff8db6851b97d90d6c12f3d15930a",
+  "commit": "b69deef0c3c63d156faff527b265b5f3b1758180",
+  "patch": "--- a/frontend/src/components/KnowledgeExplorerPage.tsx\n+++ b/frontend/src/components/KnowledgeExplorerPage.tsx\n@@ -73,7 +73,7 @@\n   }, [all]);\n \n   const predicates = useMemo(\n-    () => [...new Set(all.map((r) => r.rel_type))].sort(),\n+    () => [...new Set(all.map((r) => r.rel_type))].sort((a, b) => a.localeCompare(b)),\n     [all],\n   );\n \n",
+  "before": "3743b623d2daad1b3675957fa63f1f9cc2b448be203ee5765c20240d01a2134f",
+  "after": "ada3b3cc9bc43fa95ebf44390e19ecda1ae0bc9c42cdddf9fb432a8f098d18a6"
+}
