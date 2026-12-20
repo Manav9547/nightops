@@ -1,0 +1,50 @@
+{
+  "builder": "Tirion CLI",
+  "phase": 14,
+  "model": "gpt-6.1-sol",
+  "outcome": "completed",
+  "tools": {
+    "calls": 5,
+    "successes": 5,
+    "errors": 0,
+    "denials": 0
+  },
+  "approvalBypass": false,
+  "events": [
+    {
+      "utc": "2026-12-20T02:09:33.563Z",
+      "tool": "read_slice",
+      "status": "Success"
+    },
+    {
+      "utc": "2026-12-20T02:09:37.715Z",
+      "tool": "read_slice",
+      "status": "Success"
+    },
+    {
+      "utc": "2026-12-20T02:09:43.430Z",
+      "tool": "read_slice",
+      "status": "Success"
+    },
+    {
+      "utc": "2026-12-20T02:09:46.433Z",
+      "tool": "read_slice",
+      "status": "Success"
+    },
+    {
+      "utc": "2026-12-20T02:10:38.946Z",
+      "tool": "apply_patch",
+      "status": "Success"
+    }
+  ],
+  "edits": [
+    {
+      "kind": "create_file",
+      "path": "lab/night-evidence.ts"
+    },
+    {
+      "kind": "create_file",
+      "path": "tests/night-evidence.test.ts"
+    }
+  ]
+}
