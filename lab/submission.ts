@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { z } from "zod";
+import { resolveExecutable } from "../src/executable.ts";
 import { execFileSync } from "node:child_process";
 import { checkNight } from "./night-evidence.ts";
 import { audit } from "../src/audit.ts";
@@ -35,7 +36,9 @@ const receipts = (name: string) =>
     .map((line) => JSON.parse(line));
 const overnight = receipts("night-04");
 problems.push(...checkNight(overnight));
-const local = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+const local = execFileSync(resolveExecutable("git"), ["rev-parse", "HEAD"], {
+  encoding: "utf8",
+}).trim();
 if (current.sha !== local) problems.push("Check out public main before verifying the submission");
 if (current.findings.length) problems.push("Unresolved issues on main");
 const draft = receipts("night-02").find((row) => row.action === "draft");
