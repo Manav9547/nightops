@@ -48,44 +48,43 @@ footer{padding-block:28px 52px;border-top:1px solid #31425f;font-size:14px;color
 <path fill="#172a4b" d="M0 251 154 283 296 260 385 278 540 230V400H0Z"/>
 <path fill="#091329" d="M0 295 200 323 307 286 474 322 540 278V420H0Z"/>
 </svg>
-<div class="tag">Night shift &nbsp; / &nbsp; 19–20 Dec 2026 &nbsp; / &nbsp; IST</div>
-<h1>Night shift.<br>Two drafts.</h1>
+<div class="tag">Night shift &nbsp; / &nbsp; 20–21 Dec 2026 &nbsp; / &nbsp; IST</div>
+<h1>Two repos.<br>One night.</h1>
 <p>NightOps monitors your GitHub projects. Omega coordinates the investigation, Tirion proposes a fix and Docker checks it. You decide what merges.</p>
-<a class="btn" href="#demo">▶ &nbsp; Watch the 2m 55s demo</a> &nbsp; <a href="console/#repositories">Connect a repository ↗</a>
+<a class="btn" href="#demo">▶ &nbsp; Watch the 2m 26s demo</a> &nbsp; <a href="console/#morning">Explore the shift ↗</a>
 </div>
 <div class="metrics">
 <div><strong>8h 00m</strong><span>Uninterrupted run</span></div>
-<div><strong>177 / 193</strong><span>GitHub scans completed</span></div>
-<div><strong>17 / 17</strong><span>Contract checks passed</span></div>
+<div><strong>174 / 192</strong><span>GitHub scans completed</span></div>
+<div><strong>168</strong><span>Revision-matched Sonar checks</span></div>
 <div><strong><a href="https://sonarcloud.io/dashboard?id=Manav9547_nightops&amp;branch=main">Passed ↗</a></strong><span>Sonar gate on main</span></div>
 </div>
 <section><article><div class="tag">External project &nbsp; / &nbsp; Manav9547/company-brain</div>
 <h2>One line changed. All 63 tests passed twice.</h2>
-<p>NightOps discovered a TypeScript frontend in a second GitHub project. The first verification failed. After a retry with the same edit, both builds passed. Local SonarQube confirmed one fewer finding on the published draft. One issue remains, and remote checks are unconfirmed.</p>
-<div class="links"><a class="btn" href="console/#external">Replay the repair →</a><a href="https://github.com/Manav9547/company-brain/pull/1/files">Inspect draft #1 ↗</a><a href="console/#morning">Open morning report ↗</a></div></article></section>
+<p>The worker skipped a duplicate, confirmed the field type and proposed one comparator on line 76. Both production builds passed. A fresh local scan of the published commit confirmed one fewer finding. SonarCloud reported zero new issues on draft #2.</p>
+<div class="links"><a class="btn" href="console/#morning">Inspect the timeline →</a><a href="https://github.com/Manav9547/company-brain/pull/2/files">Review draft #2 ↗</a><a href="console/#repositories">Connect a repository ↗</a></div></article></section>
 <section class="grid">
 <article><div class="tag">01 &nbsp; / &nbsp; Night 02 · Repair</div><h2>Why Zürich failed</h2>
 <p>The sample service decoded each HTTP chunk separately. When ü arrived in two pieces, the stored key changed. A retry with the original key conflicted.</p>
 <p>Omega handed the evidence to Tirion. Docker verified a fix twice, and both remote checks passed. The draft remains open. Hibernation later interrupted this run.</p>
 <a href="https://github.com/Manav9547/nightops/pull/14/files">Review draft #14 →</a> &nbsp; <a href="repair.html">See the trace ↗</a></article>
-<article><div class="tag">02 &nbsp; / &nbsp; Night 04 · Read-only</div><h2>Eight hours on watch</h2>
-<p>From 11:37 PM to 7:37 AM IST, 177 completed polls checked the same passing Sonar analysis. NightOps recovered from 16 missed polls. Its longest gap was 7 minutes and 38 seconds.</p>
-<p>This separate shift recorded 398 receipts and no new incidents. All 17 checks of the booking contract passed.</p>
-<a href="console/">Explore the console →</a> &nbsp; <a href="watch.jsonl">Raw log ↗</a></article>
+<article><div class="tag">02 &nbsp; / &nbsp; Night 06 · Live shift</div><h2>Eight hours, one worker</h2>
+<p>From 6:46 PM to 2:46 AM IST, the worker attempted 96 checks on each repository. Eighteen requests failed. All scheduled slots have receipts, and both repositories recovered without a restart.</p>
+<p>Each repository had one distinct matching main analysis. Six completed profiles lacked confirmed Sonar results.</p><a href="console/#morning">Compare both timelines →</a> &nbsp; <a href="night-06.jsonl">Raw log ↗</a></article>
 </section>
 <section id="demo">
 <div class="tag">03 &nbsp; / &nbsp; Demo</div><h2>From failure to verification</h2>
-<p>Captioned screen recording with condensed waits. Watch Tirion build the verifier, connect an external repository, check the published draft and interrupt a local worker. The recovery lab and eight-hour watch are separate. <a href="https://github.com/Manav9547/nightops/blob/main/docs/transcript.md">Read the transcript ↗</a></p>
+<p>Follow the actual draft, see an Omega veto and watch a worker recover from a hard stop. The rehearsal and recovery lab are shown separately. Includes synthetic narration and captions. <a href="https://github.com/Manav9547/nightops/blob/main/docs/transcript.md">Read transcript ↗</a></p>
 <video controls playsinline preload="metadata" aria-label="NightOps demonstration with on-screen captions" src="NightOps.mp4"></video>
 <div class="chapters">
-<button data-time="7">0:07 · Tirion</button><button data-time="22">0:22 · GitHub</button><button data-time="36">0:36 · SonarQube</button><button data-time="50">0:50 · Omega</button><button data-time="90">1:30 · Draft PR</button><button data-time="105">1:45 · Booking bug</button><button data-time="124">2:04 · Process kill</button><button data-time="150">2:30 · Overnight</button>
+<button data-time="7">0:07 · GitHub diff</button><button data-time="22.6">0:23 · Connect</button><button data-time="39.1">0:39 · Tirion</button><button data-time="51.9">0:52 · Omega</button><button data-time="84.1">1:24 · SonarCloud</button><button data-time="93.1">1:33 · Booking bug</button><button data-time="111.2">1:51 · Recovery</button><button data-time="125.1">2:05 · Shift</button>
 </div>
 </section>
 <section><div class="tag">04 &nbsp; / &nbsp; Reproduce</div><h2>Try the checkpoint test</h2>
 <p>Use Node 24.24.0 in a clean clone. Run <code>npm ci</code> and <code>npm run test:recovery</code> for the controlled test. Run <code>npm run verify:submission</code> to check the current gate and deployed files. The model-backed version needs Tirion and Docker.</p>
 <div class="links"><a href="https://github.com/Manav9547/nightops#pull-the-plug">Follow the judge guide ↗</a><a href="https://github.com/Manav9547/nightops/tree/main/runs">Inspect raw evidence files ↗</a></div></section>
 </main>
-<footer><span>NightOps · Manav Jindal</span><a href="https://github.com/Manav9547/nightops/commit/b4b138dfc00da2c9838fef9feded24e34264fb24">Runtime b4b138d ↗</a></footer>
+<footer><span>NightOps · Manav Jindal</span><a href="https://github.com/Manav9547/nightops/commit/8e23437fd7cd1da809d32970fa0ccc4070ce08d3">Runtime 8e23437 ↗</a></footer>
 <script>
 const video=document.querySelector("video");
 for (const button of document.querySelectorAll("[data-time]"))button.addEventListener("click",()=>{video.currentTime=Number(button.dataset.time);video.play()});
