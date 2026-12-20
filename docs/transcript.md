@@ -1,30 +1,23 @@
 # NightOps demo transcript
 
-Real console, Tirion CLI and GitHub recordings. Waits and replays are condensed. The first external baseline failed before the retry. The booking repair, recovery lab and overnight run are separate. Timestamps use UTC.
+This screen recording combines the overnight shift, its earlier rehearsal and a separate recovery lab. It condenses waiting time. The event displays use recorded log entries. Narration uses the synthetic af_heart voice from [Kokoro](https://github.com/thewh1teagle/kokoro-onnx).
 
-- **0:00** Which repairs can I review this morning? NightOps checks GitHub projects while I sleep.
-- **0:07** Tirion builds the draft verifier and its tests. The live tool stream is condensed.
-- **0:16** The verifier checks that the file on GitHub matches the proposal tested in Docker.
-- **0:22** I add company-brain, a separate GitHub repository. No checkout is required.
-- **0:30** NightOps detected TypeScript, Vite and npm in frontend. This repo has no Actions or cloud analysis.
-- **0:36** I start a local SonarQube scan on the exact GitHub revision. Waiting time is condensed.
-- **0:43** Two sorts need comparators. I choose the explicitly typed set of strings at line 72.
-- **0:50** Omega checks the finding against GitHub. Tirion proposes one change.
-- **0:59** The first baseline container stopped. NightOps blocked publication and kept the edit.
-- **1:05** I retry with the same analysis and the saved candidate.
-- **1:09** NightOps restores the edit from SQLite and checks it against the TypeScript syntax tree.
-- **1:15** Docker runs the original and the candidate offline, each in a fresh container.
-- **1:22** Both builds and all 63 tests passed twice. A new local analysis confirms one fewer finding.
-- **1:30** This draft fixes only the reported line. The second finding still needs a decision.
-- **1:37** GitHub confirms one unmerged draft on company-brain. Remote checks are still unconfirmed.
-- **1:45** A different shift caught a split UTF-8 character. Retrying the same booking returned 409.
-- **1:52** Night-02 replay. Omega handed the booking evidence to Tirion for a one-line fix.
-- **1:58** GitHub Actions and SonarQube Cloud passed on booking draft #14. A human decides.
-- **2:04** A separate controlled lab tests crash recovery. It cannot publish a PR.
-- **2:10** Engineer saved the proposal. Now we terminate the actual worker process.
-- **2:16** Omega restarts at Inspector. Watch the proposal digest stay the same.
-- **2:24** The earlier Tirion and Docker lab also recovered the same digest after SIGKILL.
-- **2:30** Night-04 monitored main for eight hours and ten seconds with publishing disabled.
-- **2:36** 177 polls confirmed one passing Sonar analysis. The worker recovered from 16 missed polls.
-- **2:43** Each decision links to the original log. Review the diff before merging.
-- **2:50** Explore the evidence at manav9547.github.io/nightops/console/
+- **0:00** Two repositories. Eight hours. One new draft to review. Here’s what I’d check before touching merge.
+- **0:07** This is Company Brain, a separate GitHub project. NightOps changed one line in its knowledge explorer.
+- **0:14** SonarQube flagged two sorts. One already had a draft. The overnight worker set it aside and investigated the other.
+- **0:22** Paste a public GitHub URL. NightOps finds the package, reads its test scripts, and pins the default branch commit.
+- **0:30** Here it found a TypeScript frontend inside a larger project. Unsupported findings stay open for manual review.
+- **0:39** I used Tirion to build the verifier and its tests. This is the recorded tool stream, sped up.
+- **0:45** It checks that the file published to GitHub matches the exact proposal tested in Docker.
+- **0:51** During rehearsal, the planner couldn’t see the operator’s approval. It deferred. No draft went out.
+- **0:58** I fixed that handoff before starting a fresh shift. Omega passed the verified scope and type evidence to the planner and a skeptical reviewer.
+- **1:07** The reviewer allowed one attempt. Tirion proposed a comparator. An independent syntax check restricted the edit to the reported sort.
+- **1:16** Both versions passed all sixty-three tests and built offline. The worker then opened an unmerged draft.
+- **1:24** SonarCloud reported zero new issues on that exact commit. A separate local scan confirmed the original finding disappeared.
+- **1:33** Meanwhile, a booking retry failed even though CI was green. Splitting one accented character changed the reservation key.
+- **1:41** NightOps replayed an earlier fix in isolation. The retry worked, but the original draft targets an older base. It still needs review.
+- **1:51** What happens if a worker dies? In a separate controlled test, I killed it after the engineer saved the edit.
+- **1:58** Omega resumed at inspection. The proposal fingerprint stayed the same. There was no second edit.
+- **2:05** Back on the overnight report, these red marks are failed requests. Both repositories recovered without a restart.
+- **2:13** You can check each five-minute slot, open the exact draft on GitHub, and download the receipts.
+- **2:19** NightOps does the overnight investigation. You decide what ships.

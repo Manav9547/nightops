@@ -26,6 +26,28 @@ The fixture seeds R01 between 09:00 and 10:00 UTC on 19 December 2026. Try `GET 
 4. Use the shell environment for the names in [the example](../.env.example). The CLI does not load dotenv files. Public reads can work without tokens. For authenticated use, supply a read-only `GITHUB_READ_TOKEN` scoped to contents, Actions, checks and PRs. Supply a separate `SONAR_TOKEN` with project browse access when needed. The Sonar API host is sonarcloud.io.
 5. Check the GitHub repository import in SonarQube Cloud and copy the public project key from project information. The repo pins `Manav9547_nightops`. A different key requires a reviewed change to the validator, config and tests. Keep the event gate unchanged. Use one analysis method, the automatic GitHub integration. Confirm both the main revision and the PR revision independently.
 
+## Eight-hour multi-repository shift
+
+The [recorded run](../runs/night-06/) used `npm run fleet -- night-06` at [8e23437](https://github.com/Manav9547/nightops/commit/8e23437fd7cd1da809d32970fa0ccc4070ce08d3). Use a fresh ID for a new shift. This command runs in the foreground and does not depend on a browser. Keep the host powered, online and awake. Use a dedicated worker checkout.
+
+1. Install the dependencies on Node 24.24.0. Sign in with `gh auth login` for GitHub reads. Configure Tirion and Docker as above. The NightOps transport replay requires a local verifier built from the worker revision.
+2. Review [fleet.json](../fleet.json). Set two to eight distinct public repositories, explicit SonarCloud project keys, default branches and package roots. Use `monitor` and an empty `prior` list for inspection. The `transport` adapter is specific to the NightOps booking service. Commit your local configuration before starting. The worker refuses a dirty checkout.
+3. For read-only operation leave both draft variables unset. A repository in `draft` mode can publish only when `NIGHTOPS_DRAFT_REPO` equals that exact owned repository and `NIGHTOPS_DRAFT_BASE` equals its current 40-character commit. That path also requires the local SonarQube setup below. Never put credentials in fleet.json.
+
+```sh
+npm ci --ignore-scripts
+docker build --build-arg REVISION="$(git rev-parse HEAD)" -t nightops-runner:local .
+npm run fleet -- my-night
+```
+
+Open the dashboard in another terminal with `npm run dashboard`. Select **Morning report**. For separate checkouts set `NIGHTOPS_FLEET_CHECKOUT` to the absolute worker directory in the dashboard process. The endpoint reads the latest snapshot and poll receipts without taking the worker lease. Public Pages shows the archived report.
+
+The scheduler polls each repo every five minutes. It checks prior draft heads and gates every 30 minutes and replays the registered transport candidate hourly when the checkout matches the remote revision. Repair work is bounded to the first 30 minutes, two attempts and one reserved incident per approved repository. The verifier compares local and cloud findings, asks Omega's planner and skeptic, checks syntax, runs isolated tests and any supported build, and rescans before publication. It checks the published head again. Missing remote evidence remains unconfirmed. A new-issues gate alone does not establish that an existing issue was removed.
+
+Interrupt with Ctrl+C. Resume with the same ID, revision, configuration and approval variables. A second boot or missed slot prevents an uninterrupted claim. Failed requests have explicit failure receipts. They remain visible even after recovery. Per-run artifacts live under `.nightops/fleet/live/<id>/`. Keep SQLite files, model sessions and credentials private.
+
+For the bundled evidence, run `npm run verify:fleet` offline and `npm run verify:submission` on current public main. Only NightOps main requires both the GitHub Actions check and SonarCloud Code Analysis. Runtime drafts always stay open for human review.
+
 ## Read-only shift
 
 Run `node src/cli.ts shift --mode live --duration 7h --interval 5m --run-id night01` in a clean, fixed checkout. Use a different ID for every shift. Verify the host will remain awake. The default is one observation in dry-run mode. A dry run uses real providers and controlled model responses. Live observation polls real providers and invokes Tirion for changed evidence, with a 20-call cap on advisory requests. Cached reviews avoid spending tokens on identical inputs. The team runs a local contract check every 30 minutes.
@@ -52,7 +74,7 @@ This path requires clean Actions, no open findings and a passing Sonar analysis 
 
 ## Verify the handover
 
-The [current watch](../runs/night-04/) lasted 8 hours and 10 seconds. To reproduce its schedule on a clean checkout with a configured Tirion CLI, run `node src/cli.ts shift --mode live --duration 28810s --interval 150s --run-id fresh-watch`. The 193 polls include the first and final observations. Keep the host powered, awake and online. The read-only command does not publish drafts.
+The [earlier read-only watch](../runs/night-04/) lasted 8 hours and 10 seconds. To reproduce its schedule on a clean checkout with a configured Tirion CLI, run `node src/cli.ts shift --mode live --duration 28810s --interval 150s --run-id fresh-watch`. The 193 polls include the first and final observations. Keep the host powered, awake and online. The read-only command does not publish drafts.
 
 Run `npm run verify:submission` on current main to pair each successful scan with a Sonar receipt, check distinct Omega runs, and compare the draft source with the proposed and tested digest. The check also expects [draft #14](https://github.com/Manav9547/nightops/pull/14) to remain open at its original head. A later human decision can change that status.
 
@@ -110,7 +132,7 @@ On macOS or Linux export the same variables from a private shell before launch. 
 ### Boundaries and recovery
 
 - Discovery looks for shallow manifests for JavaScript, TypeScript, Python, Go, Rust and Java. Framework identification is a hint. Repair currently supports JS and TS source under `src/`, a registry-only npm v3 lock and a recognized Vitest, Jest or Node test command. The package must fit within 200 files and 10 MB of supported text. Monorepo workspaces, linked files, custom installers, binaries and arbitrary shell commands can block verification.
-- The first 100 matching issues are inspected. A local rescan needs complete results. Candidate rules are S2871 for a typed string set, S6759 for inline React component props and S7773 for unshadowed numeric parsing. A syntax check can still reject a candidate on a supported rule. Manual inspection is needed for unsupported forms, missing checks, partial results or failed verification.
+- The first 100 matching issues are inspected. A local rescan needs complete results. The [16 rule families](../src/rule-book.ts) cover bounded string sorting, React props, numeric parsing and narrowly specified syntax changes. For projected strings the checker resolves package types before selection. A syntax check can still reject a candidate on a supported rule. Manual inspection is needed for unsupported forms, missing checks, partial results or failed verification.
 - The verifier sends a filtered lock and dependency manifest to a fresh Docker volume for `npm ci --ignore-scripts`. Two separate network-disabled containers run the selected tests and any supported build. They receive no host mounts or operator credentials. Repository tests are untrusted and may be incomplete. Run only projects you trust on a dedicated Docker host. Matching counts cannot prove all behavior.
 - A rerun against the same analysis and issue reuses saved artifacts from `.nightops/projects/`. A changed commit or stale analysis stops publication. There is no automatic merge. The repository watch switch observes only. Every external repair starts from an explicit action.
 - For a draft, set `NIGHTOPS_DRAFT_REPO` to one exact personal public repository you control before starting the local server. Use a narrowly scoped GitHub identity. The **Open draft** control requires a matching local analysis and confirmation. The writer checks owner, admin access, source and default branch, reconciles the deterministic branch and creates a draft only after local verification. Clear the variable and restart after the run. This is independent of the sample shift's `--write` option.
