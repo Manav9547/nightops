@@ -49,6 +49,8 @@ import {
 import { drawHorizon } from "./horizon";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./style.css";
+import { Repositories } from "./repositories";
+import { FolderGit2 } from "lucide-react";
 
 const repo = "https://github.com/Manav9547/nightops";
 const local = location.hostname === "127.0.0.1";
@@ -354,7 +356,13 @@ function Setup() {
 function App() {
   const { online, jobs, send, fault } = useConsole();
   const [dialog, show] = useState("");
-  const [tab, view] = useState(location.hash === "#morning" ? "Morning report" : "Overview");
+  const [tab, view] = useState(
+    location.hash === "#repositories"
+      ? "Repositories"
+      : location.hash === "#morning"
+        ? "Morning report"
+        : "Overview",
+  );
   const [chosen, pick] = useState("");
   const [replay, play] = useState(0);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -388,7 +396,8 @@ function App() {
     history.replaceState(
       null,
       "",
-      location.pathname + (page === "Morning report" ? "#morning" : ""),
+      location.pathname +
+        (page === "Morning report" ? "#morning" : page === "Repositories" ? "#repositories" : ""),
     );
     view(page);
     pick(id);
@@ -403,6 +412,7 @@ function App() {
   const paused = latest?.status === "interrupted";
   const stage = run.status;
   function controls() {
+    if (tab === "Repositories") return null;
     if (tab === "Morning report")
       return (
         <button type="button" className="secondary" onClick={() => window.print()}>
@@ -516,6 +526,7 @@ function App() {
             <TabsList aria-label="Console">
               {[
                 ["Overview", LayoutGrid],
+                ["Repositories", FolderGit2],
                 ["Morning report", Sunrise],
                 ["Run history", History],
                 ["Recovery lab", FlaskConical],
@@ -530,7 +541,13 @@ function App() {
           <div className="tools">
             <span className={"connection " + (online ? "good" : "")}>
               <i />
-              {online ? "Connected" : local ? "Connecting" : "Replay mode"}
+              {online
+                ? "Connected"
+                : local
+                  ? "Connecting"
+                  : tab === "Repositories"
+                    ? "Read only"
+                    : "Replay mode"}
             </span>
             <a className="icon" href={repo} title="Open GitHub repository">
               <Github />
@@ -559,15 +576,22 @@ function App() {
                   : "OPERATIONS"}
             </div>
             <h1>{tab === "Overview" ? "Mission control" : tab}</h1>
-            <div className="repo">
-              <Github />
-              Manav9547 <span>/</span>
-              <b>nightops</b>
-              <span className="branch">
-                <GitBranch />
-                main
-              </span>
-            </div>
+            {tab === "Repositories" ? (
+              <div className="repo">
+                <Github />
+                GitHub <span>/</span> <b>{local ? "Local runner" : "Public inspection"}</b>
+              </div>
+            ) : (
+              <div className="repo">
+                <Github />
+                Manav9547 <span>/</span>
+                <b>nightops</b>
+                <span className="branch">
+                  <GitBranch />
+                  main
+                </span>
+              </div>
+            )}
             <div className="controls">{controls()}</div>
             {tab !== "Morning report" && <Clock />}
           </div>
@@ -578,7 +602,8 @@ function App() {
               {fault}
             </p>
           )}
-          {tab === "Morning report" ? (
+          <Repositories local={local} active={tab === "Repositories"} />
+          {tab === "Repositories" ? null : tab === "Morning report" ? (
             <Briefing open={(id) => navigate("Overview", id)} />
           ) : tab === "Run history" ? (
             <section className="panel history">

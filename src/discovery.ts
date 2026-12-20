@@ -225,7 +225,9 @@ function pythonProject(root: string, pyproject: string, requirements: string): P
   const python = `${pyproject}\n${requirements}`.replace(/#[^\r\n]*/g, "");
   const dependency = (name: string): boolean =>
     new RegExp(`(?:^|[\\s"'\\[,])${name}(?=[\\s"'\\]><=~!;,\\[]|$)`, "im").test(python);
-  const pytest = dependency("pytest") || /^\s*\[tool\.pytest(?:\.[^\]]+)?\]/m.test(pyproject);
+  const pytest =
+    dependency("pytest") ||
+    pyproject.split("\n").some((line) => /^\[tool\.pytest(?:\.[^\]]+)?\]/.test(line.trimStart()));
   const framework =
     ["Django", "FastAPI", "Flask"].find((s) => dependency(s.toLowerCase())) ??
     (pytest ? "pytest" : "");
