@@ -25,3 +25,5 @@ Use each development PR for its checked SHA and CI log. CI exercises controlled 
 - P6 · Real GitHub read-only rehearsal started against 768181c. Omega persisted the handover. Sonar returned 404. Dry runs are excluded from qualifying evidence.
 - P7 · Auditor, provider-specific receipts, immutable Docker image selection and optional real Tirion recovery. Continuity is evaluated separately from provider health. No event gate claim.
 - P8 · Pinned runtime 8e4f406 passed the clean clone, real Tirion crash test and 6h15m continuity audit. See runs/night-01 and runs/unplug-01. One outage and 74 unavailable Sonar analyses. Event gate and submission pending.
+- P16–P18 · GitHub discovery, verified npm repair and multi-repository console. See development PRs #17–19. An initial container failure blocked publication. The retry reused the candidate and opened the external draft.
+- P19 · External report, head-bound local Sonar receipts, public verification and the recorded demonstration. See runs/external-01.

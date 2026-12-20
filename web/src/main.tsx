@@ -357,7 +357,7 @@ function App() {
   const { online, jobs, send, fault } = useConsole();
   const [dialog, show] = useState("");
   const [tab, view] = useState(
-    location.hash === "#repositories"
+    location.hash === "#repositories" || location.hash === "#external"
       ? "Repositories"
       : location.hash === "#morning"
         ? "Morning report"
@@ -693,7 +693,7 @@ function App() {
           desc={
             roles.includes(dialog)
               ? purpose[roles.indexOf(dialog)] + " · " + run.id.slice(0, 12)
-              : "Read-only access · GitHub publication disabled"
+              : "Shift controls are read-only on GitHub"
           }
           close={() => show("")}
         >
@@ -709,7 +709,7 @@ function App() {
               <>
                 <p>
                   {online ? "Connected via server-sent events" : "Waiting for local server"} at{" "}
-                  {location.origin}. All times use UTC. Only Tirion review uses model quota.
+                  {location.origin}. All times use UTC. Tirion reviews and repairs use model quota.
                 </p>
                 <a href={repo + "/blob/main/docs/operations.md"}>Open operator guide ↗</a>
               </>

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { resolveExecutable } from "../src/executable.ts";
 import { execFileSync } from "node:child_process";
 import { checkDraft } from "./draft-evidence.ts";
+import { checkExternal } from "./external-evidence.ts";
 import { checkNight } from "./night-evidence.ts";
 import { audit } from "../src/audit.ts";
 import { loadConfig } from "../src/config.ts";
@@ -71,6 +72,27 @@ const project = z
   .parse(await publicJson(repo));
 if (project.private !== false || project.license?.spdx_id !== "MIT")
   problems.push("Expected a public MIT repository");
+const archive = (name: string) =>
+  JSON.parse(readFileSync("runs/external-01/" + name + ".json", "utf8"));
+const external = "https://api.github.com/repos/Manav9547/company-brain";
+const externalHead = "1cef42c8e82aacd3ee2094988338b90120d6a295";
+const externalSource = z
+  .object({ encoding: z.literal("base64"), type: z.literal("file"), content: z.string() })
+  .parse(
+    await publicJson(
+      external + "/contents/frontend/src/components/KnowledgeExplorerPage.tsx?ref=" + externalHead,
+    ),
+  );
+problems.push(
+  ...checkExternal(
+    archive("repair"),
+    archive("sonar"),
+    archive("events"),
+    await publicJson(external + "/pulls/1"),
+    Buffer.from(externalSource.content, "base64").toString("utf8"),
+  ),
+);
+console.log("company-brain draft #1", externalHead, "· local Sonar evidence only");
 const assets = {
   "index.html": "docs/index.html",
   "watch.html": "runs/night-04/index.html",
@@ -83,7 +105,7 @@ const assets = {
 for (const [file, path] of Object.entries(assets)) {
   const response = await fetch(site + file, {
     redirect: "error",
-    signal: AbortSignal.timeout(30000),
+    signal: AbortSignal.timeout(90000),
   });
   if (!response.ok || !readFileSync(path).equals(Buffer.from(await response.arrayBuffer()))) {
     problems.push("Missing or outdated deployment: " + file);

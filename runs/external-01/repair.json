@@ -1,0 +1,109 @@
+{
+  "repo": "Manav9547/company-brain",
+  "sha": "6a67c1a0d3eff8db6851b97d90d6c12f3d15930a",
+  "started": "2026-12-20T07:45:33.907Z",
+  "status": "complete",
+  "log": [
+    {
+      "utc": "2026-12-20T07:45:33.907Z",
+      "message": "Omega · checking the pinned revision"
+    },
+    {
+      "utc": "2026-12-20T07:45:37.636Z",
+      "message": "Sentinel · Checking GitHub and Sonar revision 6a67c1a0d"
+    },
+    {
+      "utc": "2026-12-20T07:45:49.155Z",
+      "message": "Omega · Retrying failed verification with saved artifacts"
+    },
+    {
+      "utc": "2026-12-20T07:45:49.167Z",
+      "message": "Detective · typescript:S2871 at frontend/src/components/KnowledgeExplorerPage.tsx:72"
+    },
+    {
+      "utc": "2026-12-20T07:45:49.216Z",
+      "message": "Engineer · Restoring the saved Tirion edit"
+    },
+    {
+      "utc": "2026-12-20T07:45:49.258Z",
+      "message": "Engineer · TypeScript syntax policy passed"
+    },
+    {
+      "utc": "2026-12-20T07:45:49.302Z",
+      "message": "Inspector · Creating isolated npm dependency volume"
+    },
+    {
+      "utc": "2026-12-20T07:46:17.092Z",
+      "message": "Inspector · Dependencies installed without lifecycle scripts"
+    },
+    {
+      "utc": "2026-12-20T07:46:17.093Z",
+      "message": "Inspector · Running baseline tests offline"
+    },
+    {
+      "utc": "2026-12-20T07:46:24.837Z",
+      "message": "Inspector · Baseline: 63 tests passed"
+    },
+    {
+      "utc": "2026-12-20T07:46:24.844Z",
+      "message": "Inspector · Running candidate tests offline"
+    },
+    {
+      "utc": "2026-12-20T07:46:32.963Z",
+      "message": "Inspector · Candidate: 63 tests passed"
+    },
+    {
+      "utc": "2026-12-20T07:46:33.744Z",
+      "message": "Inspector · Both production builds passed"
+    },
+    {
+      "utc": "2026-12-20T07:46:33.745Z",
+      "message": "Inspector · Rechecking the finding with SonarQube"
+    },
+    {
+      "utc": "2026-12-20T07:47:16.782Z",
+      "message": "Inspector · SonarQube confirmed removal · 2 → 1 findings"
+    },
+    {
+      "utc": "2026-12-20T07:47:16.802Z",
+      "message": "Reporter · Preparing the patch and review evidence"
+    },
+    {
+      "utc": "2026-12-20T07:47:36.797Z",
+      "message": "Publisher · Reconciling the draft against GitHub"
+    },
+    {
+      "utc": "2026-12-20T07:47:58.069Z",
+      "message": "Reporter · Draft pending remote checks and human review"
+    }
+  ],
+  "result": {
+    "repo": "Manav9547/company-brain",
+    "sha": "6a67c1a0d3eff8db6851b97d90d6c12f3d15930a",
+    "issue": {
+      "id": "c7b8326c-e012-4b26-a285-54c0183d2f2c",
+      "rule": "typescript:S2871",
+      "path": "frontend/src/components/KnowledgeExplorerPage.tsx",
+      "line": 72,
+      "severity": "CRITICAL"
+    },
+    "root": "frontend",
+    "execution": "workflow_run_0697e9d7-803e-47f3-8f16-53426d78d7ec",
+    "analysis": "290e992c-4cd0-4958-ab4e-4ffa5bc2de1d",
+    "digest": "46e6d0ebe5cfa0f76c7854e184912e9ba9f317e4b1876390589944afe3007d1a",
+    "patch": "--- a/frontend/src/components/KnowledgeExplorerPage.tsx\n+++ b/frontend/src/components/KnowledgeExplorerPage.tsx\n@@ -69,7 +69,7 @@\n       if (rel.source.type) set.add(rel.source.type);\n       if (rel.target.type) set.add(rel.target.type);\n     }\n-    return [...set].sort();\n+    return [...set].sort((a, b) => a.localeCompare(b));\n   }, [all]);\n \n   const predicates = useMemo(\n",
+    "tests": 63,
+    "build": true,
+    "scan": {
+      "analysis": "2b56c4f4-f68a-4060-a8e5-efc16a53a01c",
+      "gate": "OK",
+      "before": 2,
+      "after": 1,
+      "revision": "96dc659c9ac5a3780aded163fb6f2857d6442ec9"
+    },
+    "draft": {
+      "number": 1,
+      "commit": "1cef42c8e82aacd3ee2094988338b90120d6a295"
+    }
+  }
+}

@@ -24,6 +24,7 @@ import { repository } from "../../src/discovery";
 import { candidates, type ProjectJob } from "../../src/targets";
 import { RepairLog } from "./repair-log";
 import { Modal } from "./ui";
+import capture from "../../runs/external-01/repair.json";
 import "./repositories.css";
 type Job = ProjectJob & { profile?: Profile };
 type State = { jobs: Job[]; localScan: boolean; draft: string };
@@ -35,12 +36,10 @@ function remembered(): Bookmark[] {
   try {
     const rows = JSON.parse(localStorage.getItem(cache) ?? "[]");
     if (!Array.isArray(rows)) return [];
-    return rows
-      .slice(0, 8)
-      .map((row) => ({
-        repo: repository(row.repo),
-        sonar: row.sonar ? projectKey(row.sonar) : "",
-      }));
+    return rows.slice(0, 8).map((row) => ({
+      repo: repository(row.repo),
+      sonar: row.sonar ? projectKey(row.sonar) : "",
+    }));
   } catch {
     return [];
   }
@@ -100,6 +99,18 @@ export function Repositories({ local, active }: Readonly<{ local: boolean; activ
   const [state, update] = useState<State>(empty);
   const [issue, pick] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [evidence, showEvidence] = useState(location.hash === "#external");
+  const [step, showStep] = useState(capture.log.length);
+  const [replay, play] = useState(false);
+  useEffect(() => {
+    if (!replay || !active || !evidence) return;
+    if (step >= capture.log.length) {
+      play(false);
+      return;
+    }
+    const timer = setTimeout(() => showStep(step + 1), 1050);
+    return () => clearTimeout(timer);
+  }, [active, evidence, replay, step]);
   const [offline, disconnect] = useState(false);
   const restored = useRef(false);
   const applied = useRef(new Set<string>());
@@ -318,7 +329,64 @@ export function Repositories({ local, active }: Readonly<{ local: boolean; activ
           </button>
         ))}
       </div>
-      {!activePage ? (
+      <section className="recordExternal panel">
+        <div className="fleetHead">
+          <FlaskConical />
+          <strong>Company Brain · draft #1</strong>
+          <span>Recorded run · 20 Dec 2026</span>
+          <span className="push">63 tests · one-line fix</span>
+          <button
+            type="button"
+            className="link"
+            aria-expanded={evidence}
+            onClick={() => showEvidence(!evidence)}
+          >
+            {evidence ? "Hide evidence" : "Review the repair"} <ArrowRight />
+          </button>
+        </div>
+        {evidence && (
+          <>
+            <div className="evidenceIntro">
+              <p>
+                SonarQube flagged two alphabetical sorts. Tirion proposed a comparator for the
+                string set on line 72. The first baseline stopped before publication. Omega reused
+                the saved edit on retry. Line 76 remains open.
+              </p>
+              <div className="repair-actions">
+                <button
+                  className="secondary"
+                  type="button"
+                  onClick={() => {
+                    if (step === capture.log.length) showStep(1);
+                    play(!replay);
+                  }}
+                >
+                  {replay
+                    ? "Pause replay"
+                    : step === capture.log.length
+                      ? "Replay verification"
+                      : "Resume replay"}
+                </button>
+                <span>
+                  {step} / {capture.log.length} · condensed
+                </span>
+                <a href="https://github.com/Manav9547/nightops/tree/main/runs/external-01">
+                  Source evidence <ArrowUpRight />
+                </a>
+              </div>
+            </div>
+            <RepairLog
+              job={{
+                ...capture,
+                status: step === capture.log.length ? "complete" : "working",
+                log: capture.log.slice(0, step),
+                result: step === capture.log.length ? capture.result : undefined,
+              }}
+            />
+          </>
+        )}
+      </section>
+      {!activePage && evidence ? null : !activePage ? (
         <div className="firstLook panel">
           <div className="scopeArt">
             <Meter />
