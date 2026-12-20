@@ -237,7 +237,12 @@ export async function repairProject(
         return finding;
       }
       if (role === "Engineer") {
-        record(role, "Requesting one edit from Tirion");
+        record(
+          role,
+          db.read("candidate")
+            ? "Restoring the saved Tirion edit"
+            : "Requesting one edit from Tirion",
+        );
         const candidate = await engineer(db, before as string, issue);
         record(role, "TypeScript syntax policy passed");
         return "Candidate SHA-256 " + hash(candidate);
@@ -271,7 +276,11 @@ export async function repairProject(
       });
     }
     if (!saved) {
-      const checkpoint = db.read<AgentWorkflowCheckpoint>("checkpoint");
+      const previous = db.read<AgentWorkflowCheckpoint>("checkpoint");
+      // A terminal failure has no next nodes. Older ledgers still have the checked edit and advisory cache.
+      const checkpoint = previous?.phase === "failed" ? undefined : previous;
+      if (previous?.phase === "failed")
+        record("Omega", "Retrying failed verification with saved artifacts");
       const flow = await runTeam({
         input: incident,
         provider: adviser(db, true),
@@ -280,7 +289,8 @@ export async function repairProject(
         async onCheckpoint(id, cp) {
           db.atomic(() => {
             db.save("execution", id);
-            db.save("checkpoint", cp);
+            if (cp.phase === "failed") db.save("failure:" + id, cp);
+            else db.save("checkpoint", cp);
           });
         },
       });

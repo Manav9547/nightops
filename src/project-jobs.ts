@@ -68,7 +68,10 @@ export function projects() {
       job.status = "complete";
     }
     void run().catch((error: unknown) => {
-      const reason = error instanceof Error ? error.message : "";
+      const reason =
+        error instanceof Error
+          ? error.message.replace(/^Team workflow failed: (?:Error: )?/, "")
+          : "";
       const known = [
         "Tirion",
         "GitHub",
@@ -94,10 +97,10 @@ export function projects() {
         "No JavaScript",
         "Git blob",
         "Verification",
-        "Team workflow failed",
+        "Tirion failed",
       ];
       log(
-        known.some((k) => reason.startsWith(k)) && !reason.startsWith("Team workflow")
+        known.some((k) => reason.startsWith(k))
           ? reason.slice(0, 140)
           : "Stopped during verification. Check gh, Docker, Tirion and the selected package before retrying.",
       );

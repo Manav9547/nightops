@@ -283,7 +283,7 @@ export async function verifyPackage(
           if (code === 0) resolve(output);
           else
             reject(
-              Error("Sandbox operation failed during " + (args[5]?.split("-").at(-1) ?? args[0])),
+              Error("Sandbox operation failed during " + (args[4]?.split("-").at(-1) ?? args[0])),
             );
         }
       });
