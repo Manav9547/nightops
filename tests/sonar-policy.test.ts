@@ -187,3 +187,30 @@ test("only the reported alphabetical string sort accepts a bounded comparator", 
     validateChange(issue, input.replace("string", "number"), edit.replace("string", "number")),
   );
 });
+test("sort requires evidence of string projection through the package's own types", () => {
+  const problem = issue("typescript:S2871", "frontend/src/ui/List.tsx", 3);
+  const before =
+    'import type { Row } from "../types";\nconst items: Row[] = [];\nconst labels = [...new Set(items.map((item) => item.label))].sort();';
+  const after = before.replace("sort()", "sort((a, b) => a.localeCompare(b))");
+  const types = (member: string) => ({
+    "frontend/src/types.ts": "export interface Row { " + member + " }",
+  });
+  validateChange(problem, before, after, types("label: string;"));
+  for (const files of [
+    {},
+    types("label: number;"),
+    types("label: any;"),
+    types("label?: string;"),
+    types("label: string | null;"),
+  ]) {
+    assert.throws(() => validateChange(problem, before, after, files));
+  }
+  assert.throws(() =>
+    validateChange(
+      problem,
+      before,
+      after.replace("a.localeCompare(b)", "b.localeCompare(a)"),
+      types("label: string;"),
+    ),
+  );
+});

@@ -8,6 +8,7 @@ import { validatePackage, verifyPackage } from "./npm-sandbox.ts";
 import { authenticatedRead, prefix, scope, snapshot, writer } from "./project-github.ts";
 import { publish } from "./publish.ts";
 import { adviser } from "./shift.ts";
+import { family, rules } from "./rule-book.ts";
 import { validateChange } from "./sonar-policy.ts";
 import { type RepairResult, selected } from "./targets.ts";
 import { runTeam, type TeamRole } from "./team.ts";
@@ -76,21 +77,19 @@ export function snippet(before: string, issue: Issue) {
     throw Error("Source context requires manual review");
   return { line, context };
 }
-async function engineer(db: Ledger, before: string, issue: Issue) {
+async function engineer(db: Ledger, before: string, issue: Issue, sources: Record<string, string>) {
   const saved = db.read<string>("candidate");
   if (saved) {
-    validateChange(issue, before, saved);
+    validateChange(issue, before, saved, sources);
     return saved;
   }
   const { line, context } = snippet(before, issue);
   const attempts = db.read<number>("attempts") ?? 0;
   if (attempts >= 2) throw Error("Tirion repair budget exhausted");
   db.save("attempts", attempts + 1);
-  const rule = issue.rule.endsWith("2871")
-    ? "Use a concise two-argument arrow comparator with localeCompare for ascending alphabetical order on the reported line only. The collection is a Set of strings."
-    : issue.rule.endsWith("6759")
-      ? "React component props must be read-only. Use the built-in utility type around the parameter type."
-      : "Prefer static Number methods over the global parsing functions.";
+  const id = family(issue.rule, issue.path);
+  if (!id) throw Error("Unsupported rule");
+  const rule = rules[id];
   const reply = await ask(
     'Return only raw JSON {"old":"unique exact substring","replacement":"corrected substring"}. No tools or markdown. Fix only the single ' +
       issue.rule +
@@ -100,7 +99,7 @@ async function engineer(db: Ledger, before: string, issue: Issue) {
       JSON.stringify({ line, context }),
   );
   const after = applyReplacement(before, reply);
-  validateChange(issue, before, after);
+  validateChange(issue, before, after, sources);
   db.save("candidate", after);
   return after;
 }
@@ -221,6 +220,9 @@ export async function repairProject(
     await current(request, read);
     const files = await snapshot(profile, root, read);
     validatePackage(files);
+    const sources = Object.fromEntries(
+      Object.entries(files).map(([relative, text]) => [prefix(root) + relative, text]),
+    );
     const before = files[path];
     if (!before) throw Error("Source unavailable");
     const saved = db.read<RepairResult>("verified");
@@ -243,13 +245,13 @@ export async function repairProject(
             ? "Restoring the saved Tirion edit"
             : "Requesting one edit from Tirion",
         );
-        const candidate = await engineer(db, before as string, issue);
+        const candidate = await engineer(db, before as string, issue, sources);
         record(role, "TypeScript syntax policy passed");
         return "Candidate SHA-256 " + hash(candidate);
       }
       const after = db.read<string>("candidate");
       if (!after) throw Error("Missing candidate");
-      validateChange(issue, before as string, after);
+      validateChange(issue, before as string, after, sources);
       if (role === "Inspector") {
         const tests = await verifyPackage(files, path, after, (msg) => record(role, msg));
         const build = Boolean(profile.projects.find((p) => p.root === root && p.supported)?.build);
@@ -302,7 +304,7 @@ export async function repairProject(
     const execution = db.read<string>("execution");
     if (!after || !checks || !execution || (local && !checks.scan))
       throw Error("Verification incomplete");
-    validateChange(issue, before, after);
+    validateChange(issue, before, after, sources);
     await current(request, read);
     const result: RepairResult = {
       repo: profile.repo,
