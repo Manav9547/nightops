@@ -20,6 +20,7 @@ import {
   ServerCog,
 } from "lucide-react";
 import { inspectRepo, publicRead, projectKey, type Profile } from "../../src/catalog";
+import { family, rules } from "../../src/rule-book";
 import { repository } from "../../src/discovery";
 import { candidates, type ProjectJob } from "../../src/targets";
 import { RepairLog } from "./repair-log";
@@ -69,13 +70,15 @@ function upsert(pages: Profile[], page: Profile) {
     return pages.map((p) => (p.repo === page.repo ? page : p));
   return [...pages, page].slice(-8);
 }
-const explain = (rule: string) =>
+const explain = (rule: string, path: string) =>
   ({
     "typescript:S2871": "Specify how strings should sort",
     "typescript:S6759": "Mark component props read-only",
     "typescript:S7773": "Use a static Number method",
     "javascript:S7773": "Use a static Number method",
-  })[rule] ?? rule;
+  })[rule] ??
+  rules[family(rule, path) as keyof typeof rules] ??
+  rule;
 function Meter({ page }: Readonly<{ page?: Profile }>) {
   return (
     <span className="mini-scope" aria-hidden="true">
@@ -541,7 +544,7 @@ export function Repositories({ local, active }: Readonly<{ local: boolean; activ
                       </option>
                     ))}
                   </select>
-                  <p>{explain(finding.rule)}</p>
+                  <p>{explain(finding.rule, finding.path)}</p>
                   {local ? (
                     <div className="repair-actions">
                       <button

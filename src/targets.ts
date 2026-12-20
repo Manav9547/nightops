@@ -1,3 +1,4 @@
+import { family } from "./rule-book.ts";
 import type { Issue, Profile } from "./catalog.ts";
 import { safePath } from "./discovery.ts";
 export function candidates(profile: Profile, root: string) {
@@ -18,9 +19,7 @@ export function candidates(profile: Profile, root: string) {
       !/(?:^|[/.])(?:__tests__|tests?|spec|fixtures?|mocks?|__mocks__)(?:[/.]|$)|\.d\.ts$|(?:^|\/)\./i.test(
         i.path,
       ) &&
-      ((i.rule === "typescript:S2871" && /\.tsx?$/.test(i.path)) ||
-        (i.rule === "typescript:S6759" && i.path.endsWith(".tsx")) ||
-        (["javascript:S7773", "typescript:S7773"].includes(i.rule) && /\.[jt]sx?$/.test(i.path))),
+      family(i.rule, i.path) !== undefined,
   );
 }
 export function selected(profile: Profile, root: string, id: string): Issue {

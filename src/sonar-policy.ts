@@ -1,4 +1,7 @@
 import ts from "typescript";
+import { family } from "./rule-book.ts";
+import { extraEdit } from "./extra-rules.ts";
+import { stringProjection } from "./string-projection.ts";
 import type { Issue } from "./catalog.ts";
 import { safePath } from "./discovery.ts";
 
@@ -157,7 +160,12 @@ function numberEdits(file: ts.SourceFile, issue: Issue): string[] {
   return edits;
 }
 
-function stringSort(file: ts.SourceFile, issue: Issue, after: string) {
+function stringSort(
+  file: ts.SourceFile,
+  issue: Issue,
+  after: string,
+  files: Record<string, string>,
+) {
   for (const node of nodes(file)) {
     if (
       !ts.isCallExpression(node) ||
@@ -173,17 +181,21 @@ function stringSort(file: ts.SourceFile, issue: Issue, after: string) {
     const collection = node.expression.expression;
     if (!ts.isArrayLiteralExpression(collection) || collection.elements.length !== 1) continue;
     const spread = collection.elements[0];
-    if (!spread || !ts.isSpreadElement(spread) || !ts.isIdentifier(spread.expression)) continue;
-    const parent = node.parent;
-    if (!ts.isReturnStatement(parent) || !ts.isBlock(parent.parent)) continue;
-    const name = spread.expression.text;
-    const typed = parent.parent.statements.some(
-      (statement) =>
-        ts.isVariableStatement(statement) &&
-        statement.getText(file) === "const " + name + " = new Set<string>();" &&
-        statement.end < node.getStart(file),
-    );
-    if (!typed) continue;
+    if (!spread || !ts.isSpreadElement(spread)) continue;
+    if (ts.isIdentifier(spread.expression)) {
+      const parent = node.parent;
+      if (!ts.isReturnStatement(parent) || !ts.isBlock(parent.parent)) continue;
+      const name = spread.expression.text;
+      if (
+        !parent.parent.statements.some(
+          (statement) =>
+            ts.isVariableStatement(statement) &&
+            statement.getText(file) === "const " + name + " = new Set<string>();" &&
+            statement.end < node.getStart(file),
+        )
+      )
+        continue;
+    } else if (!stringProjection(file, spread.expression, files)) continue;
     const offset = node.end - 1;
     const insert = after.slice(offset, offset + after.length - file.text.length);
     const match = /^\(([A-Za-z]{1,20}), ([A-Za-z]{1,20})\) => \1\.localeCompare\(\2\)$/.exec(
@@ -200,7 +212,12 @@ function stringSort(file: ts.SourceFile, issue: Issue, after: string) {
 }
 
 /** Validate one exact, source-only edit without evaluating repository code. */
-export function validateChange(issue: Issue, before: string, after: string): void {
+export function validateChange(
+  issue: Issue,
+  before: string,
+  after: string,
+  files: Record<string, string> = {},
+): void {
   if (
     !allowedPath(issue.path) ||
     !Number.isSafeInteger(issue.line) ||
@@ -214,10 +231,12 @@ export function validateChange(issue: Issue, before: string, after: string): voi
   if (issue.rule === "typescript:S6759" && issue.path.endsWith(".tsx")) {
     edits = readonlyEdits(file, issue);
   } else if (issue.rule === "typescript:S2871" && /\.tsx?$/.test(issue.path)) {
-    edits = stringSort(file, issue, after);
+    edits = stringSort(file, issue, after, files);
   } else if (issue.rule === "javascript:S7773" || issue.rule === "typescript:S7773") {
     edits = numberEdits(file, issue);
   } else {
+    const id = family(issue.rule, issue.path);
+    if (id && extraEdit(file, id, issue.line, after)) return;
     reject();
   }
   if (edits.filter((edit) => edit === after).length !== 1) reject();
