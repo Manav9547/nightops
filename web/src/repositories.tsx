@@ -28,23 +28,32 @@ import "./repositories.css";
 type Job = ProjectJob & { profile?: Profile };
 type State = { jobs: Job[]; localScan: boolean; draft: string };
 const endpoint = "/api/repositories",
-  cache = "nightops.projects.v1";
+  cache = "nightops.projects.v2";
 const empty: State = { jobs: [], localScan: false, draft: "" };
-function remembered(): Profile[] {
+type Bookmark = { repo: string; sonar: string };
+function remembered(): Bookmark[] {
   try {
     const rows = JSON.parse(localStorage.getItem(cache) ?? "[]");
+    if (!Array.isArray(rows)) return [];
     return rows
-      .filter(
-        (p: Profile) =>
-          repository(p.repo) === p.repo &&
-          projectKey(p.sonar) &&
-          /^[a-f0-9]{40}$/.test(p.sha) &&
-          Array.isArray(p.projects) &&
-          Array.isArray(p.findings),
-      )
-      .slice(0, 8);
+      .slice(0, 8)
+      .map((row) => ({
+        repo: repository(row.repo),
+        sonar: row.sonar ? projectKey(row.sonar) : "",
+      }));
   } catch {
     return [];
+  }
+}
+function bookmark(repo: string, sonar: string, remove = false) {
+  try {
+    const key = repository(repo);
+    const keep = remembered().filter((item) => item.repo.toLowerCase() !== key.toLowerCase());
+    if (!remove) keep.push({ repo: key, sonar: sonar ? projectKey(sonar) : "" });
+    localStorage.setItem(cache, JSON.stringify(keep.slice(-8)));
+    return true;
+  } catch {
+    return false;
   }
 }
 async function post(body: Record<string, string>) {
@@ -80,7 +89,7 @@ function Meter({ page }: Readonly<{ page?: Profile }>) {
   );
 }
 export function Repositories({ local, active }: Readonly<{ local: boolean; active: boolean }>) {
-  const [pages, setPages] = useState(remembered);
+  const [pages, setPages] = useState<Profile[]>([]);
   const [selected, select] = useState("");
   const [root, setRoot] = useState<string | null>(null);
   const [input, setInput] = useState(""),
@@ -92,6 +101,7 @@ export function Repositories({ local, active }: Readonly<{ local: boolean; activ
   const [issue, pick] = useState("");
   const [confirm, setConfirm] = useState("");
   const [offline, disconnect] = useState(false);
+  const restored = useRef(false);
   const applied = useRef(new Set<string>());
   const activePage = pages.find((p) => p.repo === selected) ?? pages[0];
   const running = state.jobs.some((j) => j.status === "working");
@@ -107,13 +117,7 @@ export function Repositories({ local, active }: Readonly<{ local: boolean; activ
     state.draft === activePage.repo &&
     activePage.sonar.startsWith("local:") &&
     state.localScan;
-  useEffect(() => {
-    try {
-      localStorage.setItem(cache, JSON.stringify(pages));
-    } catch {
-      error("Browser storage unavailable. Changes will last until refresh.");
-    }
-  }, [pages]);
+
   useEffect(() => {
     if (!local || !active) return;
     let stop = false;
@@ -158,6 +162,8 @@ export function Repositories({ local, active }: Readonly<{ local: boolean; activ
           : await inspectRepo(repo, sonar, publicRead);
         setPages((prev) => upsert(prev, profile));
         if (focus) {
+          if (!bookmark(repo, sonar))
+            error("Browser storage unavailable. Changes last until refresh.");
           select(profile.repo);
           setRoot(null);
           pick("");
@@ -176,6 +182,13 @@ export function Repositories({ local, active }: Readonly<{ local: boolean; activ
     },
     [local],
   );
+  useEffect(() => {
+    if (!active || restored.current) return;
+    restored.current = true;
+    void (async () => {
+      for (const item of remembered()) await connect(item.repo, item.sonar, false);
+    })();
+  }, [active, connect]);
   useEffect(() => {
     if (!watch || !pages.length || running) return;
     const timer = setInterval(async () => {
@@ -371,6 +384,7 @@ export function Repositories({ local, active }: Readonly<{ local: boolean; activ
               aria-label="Remove from watchlist"
               disabled={job?.status === "working"}
               onClick={() => {
+                bookmark(activePage.repo, "", true);
                 setPages(pages.filter((p) => p !== activePage));
                 setRoot(null);
                 pick("");
