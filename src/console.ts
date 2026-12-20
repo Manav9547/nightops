@@ -1,3 +1,4 @@
+import { projects } from "./project-jobs.ts";
 import { fork, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { readFile, realpath } from "node:fs/promises";
@@ -160,6 +161,7 @@ async function staticFile(path: string, res: ServerResponse) {
 
 /** Local-only transport. The launcher must listen on 127.0.0.1. */
 export function createConsole() {
+  const fleet = projects();
   let state: State = {
     status: "idle",
     kind: "scan",
@@ -290,7 +292,8 @@ export function createConsole() {
   function control(action: string | undefined): number {
     if (!["scan", "watch", "live", "lab", "interrupt", "resume", "stop"].includes(action ?? ""))
       return 400;
-    if (closing || (state.status === "interrupted" && action !== "resume")) return 409;
+    if (closing || fleet.busy() || (state.status === "interrupted" && action !== "resume"))
+      return 409;
     if (action === "interrupt") {
       if (!child || state.kind !== "lab" || state.status !== "checkpoint") return 409;
       terminate("stopping", "Interrupting lab.");
@@ -340,7 +343,9 @@ export function createConsole() {
       });
       return;
     }
-    if (req.method === "POST" && path === "/api/control") return post(req, res);
+    if (req.method === "GET" && path === "/api/repositories") return reply(res, 200, fleet.state());
+    if (req.method === "POST" && (path === "/api/repositories" || path === "/api/control"))
+      return post(req, res);
     if (req.method === "GET" && path) return staticFile(path, res);
     reply(res, 404, { message: "Not found" });
   }
@@ -352,6 +357,12 @@ export function createConsole() {
       return reply(res, 400, { message: "Same-origin JSON required." });
     }
     try {
+      if (req.url === "/api/repositories") {
+        const input = JSON.parse((await bodyFrom(req)) ?? "");
+        if (closing || (child && input?.action !== "inspect"))
+          return reply(res, 409, { message: "Finish the active shift first." });
+        return reply(res, 200, await fleet.request(input));
+      }
       const code = control(await actionFrom(req));
       reply(res, code, {
         message: code === 202 ? "Accepted" : code === 409 ? "Job conflict" : "Invalid action",

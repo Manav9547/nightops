@@ -38,12 +38,17 @@ export function github(token: string) {
 }
 
 type Request = (route: string, body?: object, optional?: boolean) => Promise<unknown>;
-function client(request: Request, transport: boolean) {
-  const { repo } = loadConfig();
-  const filePath = transport ? "examples/rooms/src/http.ts" : path;
+type Target = { repo: string; branch: string; path: string; title: string; body: string };
+export function projectClient(request: Request, target: Target) {
+  return client(request, false, target);
+}
+function client(request: Request, transport: boolean, target?: Target) {
+  const repo = target?.repo ?? loadConfig().repo;
+  const baseBranch = target?.branch ?? "main";
+  const filePath = target?.path ?? (transport ? "examples/rooms/src/http.ts" : path);
   const remote: Remote = {
     async base() {
-      return ref.parse(await request("/git/ref/heads/main")).object.sha;
+      return ref.parse(await request("/git/ref/heads/" + baseBranch)).object.sha;
     },
     async head(branch) {
       const result = await request("/git/ref/heads/" + branch, undefined, true);
@@ -57,11 +62,14 @@ function client(request: Request, transport: boolean) {
         .array(pr)
         .parse(
           await request(
-            "/pulls?state=all&base=main&head=" + encodeURIComponent("Manav9547:" + branch),
+            "/pulls?state=all&base=" +
+              encodeURIComponent(baseBranch) +
+              "&head=" +
+              encodeURIComponent(repo.split("/")[0] + ":" + branch),
           ),
         );
       return rows.map((row) => {
-        if (row.head.repo.full_name !== repo || row.base.ref !== "main")
+        if (row.head.repo.full_name !== repo || row.base.ref !== baseBranch)
           throw Error("Unexpected PR scope");
         return {
           number: row.number,
@@ -74,15 +82,19 @@ function client(request: Request, transport: boolean) {
     async draft(branch, marker) {
       return pr.parse(
         await request("/pulls", {
-          title: transport
-            ? "fix: preserve Unicode booking keys across HTTP chunks"
-            : "NightOps · reservation regression (verification pending)",
+          title: target
+            ? target.title
+            : transport
+              ? "fix: preserve Unicode booking keys across HTTP chunks"
+              : "NightOps · reservation regression (verification pending)",
           head: branch,
-          base: "main",
+          base: baseBranch,
           draft: true,
-          body: transport
-            ? `${marker}\n\nNightOps found a real retry mismatch on main. A POST with a split UTF-8 character in the booking key returned 201 with a corrupted key. The identical unsplit retry returned 409.\n\nOmega handed the failure to Tirion. The isolated HTTP probe reproduced it twice before and passed twice after the patch, with the same reservation on replay and a single audit entry. The body limit, smoke test, lint, types, build and suite passed locally. Review the one-file diff, CI and SonarQube on this exact head. Keep this runtime repair unmerged for human review.`
-            : `${marker}\n\nThe isolated reservation oracle failed twice before the change and passed twice afterward. Lint, type checks, build, tests and HTTP smoke passed locally. Review the diff and wait for CI and SonarQube on this exact revision. Human merge only.`,
+          body: target
+            ? marker + "\n\n" + target.body
+            : transport
+              ? `${marker}\n\nNightOps found a real retry mismatch on main. A POST with a split UTF-8 character in the booking key returned 201 with a corrupted key. The identical unsplit retry returned 409.\n\nOmega handed the failure to Tirion. The isolated HTTP probe reproduced it twice before and passed twice after the patch, with the same reservation on replay and a single audit entry. The body limit, smoke test, lint, types, build and suite passed locally. Review the one-file diff, CI and SonarQube on this exact head. Keep this runtime repair unmerged for human review.`
+              : `${marker}\n\nThe isolated reservation oracle failed twice before the change and passed twice afterward. Lint, type checks, build, tests and HTTP smoke passed locally. Review the diff and wait for CI and SonarQube on this exact revision. Human merge only.`,
         }),
       ).number;
     },
@@ -103,9 +115,11 @@ function client(request: Request, transport: boolean) {
     );
     return git.parse(
       await request("/git/commits", {
-        message: transport
-          ? "fix: decode booking requests across UTF-8 chunk boundaries"
-          : "fix: restore reservation contract",
+        message: target
+          ? target.title
+          : transport
+            ? "fix: decode booking requests across UTF-8 chunk boundaries"
+            : "fix: restore reservation contract",
         tree: tree.sha,
         parents: [base],
       }),
