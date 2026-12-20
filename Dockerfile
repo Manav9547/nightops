@@ -7,6 +7,7 @@ COPY examples ./examples
 COPY lab ./lab
 COPY src ./src
 COPY tests ./tests
+COPY runs/external-01/repair.json runs/external-01/sonar.json runs/external-01/events.json ./runs/external-01/
 USER node
 ENV HOME=/tmp
 ARG REVISION

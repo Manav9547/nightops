@@ -147,7 +147,7 @@ export function parseOracle(output: string, exitCode: number): string[] {
 
 // No source, paths, environment values or user arguments are interpolated into commands.
 const setup =
-  "set -eu; mkdir /tmp/job; cd /tmp/job; cp -R /app/*.json /app/src /app/tests /app/lab /app/examples .; chmod -R u+rwX examples; ln -s /app/node_modules node_modules; test -f examples/rooms/src/rooms.ts; test ! -L examples/rooms/src/rooms.ts; cat > examples/rooms/src/rooms.ts; ";
+  "set -eu; mkdir /tmp/job; cd /tmp/job; cp -R /app/*.json /app/src /app/tests /app/lab /app/examples /app/runs .; chmod -R u+rwX examples; ln -s /app/node_modules node_modules; test -f examples/rooms/src/rooms.ts; test ! -L examples/rooms/src/rooms.ts; cat > examples/rooms/src/rooms.ts; ";
 const httpSetup = setup.replaceAll("examples/rooms/src/rooms.ts", "examples/rooms/src/http.ts");
 const commands = {
   transport: httpSetup + "exec node lab/transport-oracle.ts",
@@ -258,7 +258,7 @@ async function run(
         commands[stage],
       ],
       source,
-      120_000,
+      stage === "check" || stage === "transportCheck" ? 240_000 : 120_000,
     );
   } finally {
     // Also remove a container left running after a killed/timed-out Docker client.

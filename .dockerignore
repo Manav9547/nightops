@@ -8,3 +8,4 @@
 !tests/
 !examples/
 !lab/
+!runs/external-01/*.json
