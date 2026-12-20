@@ -1,3 +1,6 @@
+import finalNight from "../../runs/night-04/events.jsonl?raw";
+import interrupted from "../../runs/night-03/events.jsonl?raw";
+import incident from "../../runs/night-02/events.jsonl?raw";
 import night from "../../runs/night-01/events.jsonl?raw";
 import recovery from "../../runs/unplug-01/events.jsonl?raw";
 import followup from "../../runs/sonar-01.jsonl?raw";
@@ -35,7 +38,12 @@ function archive(text: string, kind: string): Run {
     message: "",
   };
 }
+export const watch = archive(finalNight, "watch");
+export const repair = { ...archive(incident, "repair"), status: "paused" };
 export const records = [
+  watch,
+  repair,
+  { ...archive(interrupted, "watch"), status: "interrupted" },
   archive(followup, "live"),
   archive(recovery, "lab"),
   archive(night, "watch"),
@@ -54,6 +62,7 @@ export const names: Record<string, string> = {
   lab: "Recovery lab",
   scan: "Quick scan",
   watch: "Night watch",
+  repair: "HTTP repair",
 };
 export const time = (iso: string) => iso.slice(11, 19);
 export const duration = (ms: number) =>

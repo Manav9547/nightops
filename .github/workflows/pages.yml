@@ -25,6 +25,9 @@ jobs:
           mkdir site
           cp -r web/dist site/console
           cp docs/index.html docs/NightOps.mp4 docs/operations.md site/
+          cp runs/night-04/index.html site/watch.html
+          cp runs/night-04/events.jsonl site/watch.jsonl
+          cp runs/night-02/index.html site/repair.html
           cp runs/night-01/index.html site/night.html
           cp runs/unplug-01/index.html site/unplug.html
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

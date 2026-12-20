@@ -1,4 +1,6 @@
 import { useEffect, useState, useRef } from "react";
+import { Briefing } from "./briefing";
+import { Sunrise } from "lucide-react";
 import { createRoot } from "react-dom/client";
 import {
   Activity,
@@ -352,7 +354,7 @@ function Setup() {
 function App() {
   const { online, jobs, send, fault } = useConsole();
   const [dialog, show] = useState("");
-  const [tab, view] = useState("Overview");
+  const [tab, view] = useState(location.hash === "#morning" ? "Morning report" : "Overview");
   const [chosen, pick] = useState("");
   const [replay, play] = useState(0);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -383,6 +385,11 @@ function App() {
     return () => clearTimeout(timer);
   }, [replay, selected]);
   function navigate(page: string, id = "") {
+    history.replaceState(
+      null,
+      "",
+      location.pathname + (page === "Morning report" ? "#morning" : ""),
+    );
     view(page);
     pick(id);
     play(0);
@@ -396,6 +403,12 @@ function App() {
   const paused = latest?.status === "interrupted";
   const stage = run.status;
   function controls() {
+    if (tab === "Morning report")
+      return (
+        <button type="button" className="secondary" onClick={() => window.print()}>
+          <Download /> Print report
+        </button>
+      );
     if (tab === "Run history")
       return (
         <button type="button" className="secondary" onClick={() => navigate("Overview")}>
@@ -503,6 +516,7 @@ function App() {
             <TabsList aria-label="Console">
               {[
                 ["Overview", LayoutGrid],
+                ["Morning report", Sunrise],
                 ["Run history", History],
                 ["Recovery lab", FlaskConical],
               ].map(([label, Icon]) => (
@@ -538,7 +552,11 @@ function App() {
           <div className="wrap intro">
             <div className="kicker">
               <span className="signal">▂▄▆</span> NIGHTOPS &nbsp;/&nbsp;{" "}
-              {lab ? "CHECKPOINT TEST" : "OPERATIONS"}
+              {lab
+                ? "CHECKPOINT TEST"
+                : tab === "Morning report"
+                  ? "20 DEC 2026 · UTC"
+                  : "OPERATIONS"}
             </div>
             <h1>{tab === "Overview" ? "Mission control" : tab}</h1>
             <div className="repo">
@@ -551,7 +569,7 @@ function App() {
               </span>
             </div>
             <div className="controls">{controls()}</div>
-            <Clock />
+            {tab !== "Morning report" && <Clock />}
           </div>
         </div>
         <div className="wrap body">
@@ -560,15 +578,17 @@ function App() {
               {fault}
             </p>
           )}
-          {tab === "Run history" ? (
+          {tab === "Morning report" ? (
+            <Briefing open={(id) => navigate("Overview", id)} />
+          ) : tab === "Run history" ? (
             <section className="panel history">
               <div className="panelHead">
                 <History />
                 <h2>Run history</h2>
               </div>
               <p>
-                Runs from this session and three recorded runs. Select a row to inspect its
-                receipts.
+                Runs from this session and {records.length} recorded runs. Select a row to inspect
+                its receipts.
               </p>
               {all.map((item) => (
                 <button
@@ -579,7 +599,9 @@ function App() {
                     navigate(item.kind === "lab" ? "Recovery lab" : "Overview", item.id)
                   }
                 >
-                  <strong>{names[item.kind]}</strong>
+                  <strong>
+                    {names[item.kind]} · {item.id.slice(0, 12)}
+                  </strong>
                   <code>{item.id.slice(0, 12)}</code>
                   <span>
                     {item.started.slice(0, 10)} · {time(item.started)} UTC
@@ -633,7 +655,9 @@ function App() {
             </>
           )}
           <footer>
-            NightOps · Read-only monitoring{" "}
+            <button type="button" className="link" onClick={() => navigate("Morning report")}>
+              Morning report ↗
+            </button>
             <a href={repo + "#judge-quick-start"}>Operator guide ↗</a>
           </footer>
         </div>
