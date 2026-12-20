@@ -1,3 +1,4 @@
+import { fleetStatus } from "./fleet-status.ts";
 import { projects } from "./project-jobs.ts";
 import { fork, type ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
@@ -325,9 +326,7 @@ export function createConsole() {
       return;
     }
     if (req.method === "GET" && path === "/api/fleet") {
-      const file = join(root, ".nightops", "fleet", "latest.json");
-      const body = await readFile(file, "utf8").catch(() => "null");
-      return reply(res, 200, JSON.parse(body));
+      return reply(res, 200, await fleetStatus(process.env.NIGHTOPS_FLEET_CHECKOUT || root));
     }
     if (req.method === "GET" && path === "/api/state") return reply(res, 200, state);
     if (req.method === "GET" && path === "/api/events") {
