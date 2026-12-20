@@ -16,6 +16,11 @@ const SLOT = 300_000;
 const HOURS = 96 * SLOT;
 const DEADLINE = HOURS + 10_000;
 
+const systemClock = {
+  utc: () => Date.now(),
+  mono: () => performance.now(),
+  sleep: (ms: number) => setTimeout(ms),
+};
 // Claims are committed before invoking external work. An interrupted claim is
 // never replayed: exactly-once external side effects cannot be guaranteed.
 export async function schedule(
@@ -26,11 +31,7 @@ export async function schedule(
     snapshot: () => void;
     stopping: () => boolean;
   },
-  clock = {
-    utc: () => Date.now(),
-    mono: () => performance.now(),
-    sleep: (ms: number) => setTimeout(ms),
-  },
+  clock = systemClock,
 ): Promise<Outcome> {
   const previous = db.read<Outcome>("schedule");
   if (previous?.complete) return previous;
