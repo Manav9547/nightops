@@ -2,11 +2,11 @@
 
 [![GitHub Actions](https://github.com/Manav9547/nightops/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Manav9547/nightops/actions/workflows/ci.yml) [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=Manav9547_nightops&metric=alert_status)](https://sonarcloud.io/dashboard?id=Manav9547_nightops&branch=main) · [MIT license](LICENSE) · [Recovery trace](runs/unplug-01/terminal.jsonl) · [Operating guide](docs/operations.md)
 
-**Which failed checks can I safely review this morning?** NightOps watches a TypeScript service, reproduces a failure twice and asks Tirion for one small fix. Omega keeps the investigation moving across process restarts. A deterministic verifier checks the candidate before a draft PR can be opened.
+**A booking worked once. Its retry returned 409.** Both requests contained the same key, `Zürich`. The HTTP handler decoded each chunk separately, so a network split inside `ü` corrupted the stored key. CI and SonarQube were green.
 
-The sample is a room reservation service. Two people can reserve the same room back to back. A single extra equals sign makes the second booking fail. The lab introduces that bug in a disposable copy and leaves the checkout clean.
+NightOps uses Omega to coordinate five roles and two Tirion reviewers. Its transport probe reproduced the error in the sample service. Tirion proposed one line. Inspector checked the exact candidate in Docker, then the publisher opened [draft #14](https://github.com/Manav9547/nightops/pull/14/files). GitHub Actions and SonarQube passed on the draft. A human decides whether to merge.
 
-[Watch the 1m 50s demo](https://manav9547.github.io/nightops/#demo) · [Current main gate](https://sonarcloud.io/dashboard?id=Manav9547_nightops&branch=main) · [Interactive handover](https://manav9547.github.io/nightops/night.html)
+[Watch the demo](https://manav9547.github.io/nightops/#demo) · [Open the morning report](https://manav9547.github.io/nightops/console/#morning) · [Inspect the 8-hour log](runs/night-04/events.jsonl) · [View the current Sonar gate](https://sonarcloud.io/dashboard?id=Manav9547_nightops&branch=main)
 
 ## Mission control
 
@@ -22,11 +22,26 @@ Open **http://127.0.0.1:4317**. The first launch installs the web dependencies a
 - **Run scan** checks real GitHub, SonarQube and the local booking contract in dry-run mode. **Start shift** also offers a seven-hour watch and a single live Tirion review. Only the live review uses model quota and requires a configured Tirion CLI.
 - **Recovery lab** runs the controlled booking regression. Click **Interrupt process** when the checkpoint appears, then **Resume at Inspector**. Keep the server running until recovery finishes.
 - Select a character to inspect its receipts. Search or pause the activity feed, inspect individual events or download JSONL. The browser remembers recent jobs for this page session. Refresh reconnects to the server’s current job.
-- The local server accepts only loopback controls and never enables PR publication. GitHub Pages offers recorded replays only. The initial view shows the archived post-import run until a new job starts.
+- The local server accepts only loopback controls and never enables PR publication. GitHub Pages offers recorded replays only. The initial view shows the archived eight-hour watch until a new job starts.
 
 Tirion implemented the console server and ledger notifications. Codex built the React interface using shadcn/ui patterns and Radix primitives, and integrated and tested the controls.
 
 ## Recorded night shift
+
+The [eight-hour watch](runs/night-04/) ran unattended from 23:37:05 IST on December 19 to 07:37:15 IST on December 20, 2026. It observed [b4b138d](https://github.com/Manav9547/nightops/commit/b4b138dfc00da2c9838fef9feded24e34264fb24) in read-only mode. [Inspect the timeline](https://manav9547.github.io/nightops/watch.html) or [download the original JSONL](https://manav9547.github.io/nightops/watch.jsonl).
+
+| What the worker checked | Recorded result |
+| --- | --- |
+| GitHub Actions and Sonar | 177 complete scans, each checking the [same passing analysis](https://sonarcloud.io/api/qualitygates/project_status?analysisId=4a137ac6-3a33-4d41-b091-b32c2229ed84) |
+| Availability | 16 failed polls, automatic recovery, longest gap 458.128 seconds |
+| Reservation contract | 17 passes |
+| Continuity | 398 receipts, no resume or intervention, zero new incidents |
+
+The draft came from [night-02](runs/night-02/events.jsonl#L7-L22), a separate write-enabled run. The sample defect was identified during development. The worker independently detected it with the new diagnostic, reproduced it twice, generated the patch and verified it before publication. [The original draft head](https://github.com/Manav9547/nightops/commit/4df41a5504dfd9461d5eeb99d53095f5fb491711) is deliberately unmerged. Recheck against current main before considering any merge.
+
+Hibernation interrupted night-02 after the PR checks. A reboot interrupted [night-03](runs/night-03/events.jsonl). Neither contributes time to night-04. The controlled [crash test](#pull-the-plug) uses a separate boundary error in a disposable service copy.
+
+### Earlier six-hour run
 
 [Download the demo](https://manav9547.github.io/nightops/NightOps.mp4) · [Morning handover](runs/night-01/morning.md) · [173 event receipts](runs/night-01/events.jsonl) · [Verify the export](docs/operations.md#verify-the-handover)
 
@@ -50,13 +65,15 @@ At 13:06 IST a [separate live scan](runs/sonar-01.jsonl) of [21bf514](https://gi
 Use **Node 24.24.0**. The first four commands work without credentials.
 
 ```sh
-npm ci
+npm ci --ignore-scripts
 npm run check
 npm run lab -- run --case boundary
 npm run test:recovery
 ```
 
-Run `npm run verify:submission` from a current clone with internet access. It checks the live gate against the main commit, CI, public MIT license, local overnight evidence and deployed demo files. No tokens are required.
+Run `node lab/transport-oracle.ts` on main. The outstanding defect returns `"retry":409` and `"same":false`. The [draft CI job](https://github.com/Manav9547/nightops/actions/runs/50498281359) requires a 200 replay with the same reservation and one write.
+
+Run `npm run verify:submission` from a clean checkout of current main with internet access. It checks public CI, Sonar, the license, continuity, each scan’s matching analysis receipt and deployed files. It also fetches the draft source at the recorded commit and compares its SHA-256 digest to the Tirion proposal and Docker verification. No tokens are required.
 
 On **PowerShell**, use `node lab/run.ts run --case boundary`. Look for two reproductions of the same failed test followed by `restored: true`.
 
@@ -87,7 +104,7 @@ Both lab paths keep changes local. On the [recorded run](runs/unplug-01/events.j
 ```sh
 npm run doctor
 node src/cli.ts shift --mode dry-run --once
-node src/cli.ts shift --mode live --duration 7h --interval 5m --run-id night01
+node src/cli.ts shift --mode live --duration 28810s --interval 150s --run-id night01
 ```
 
 `doctor` checks Git, Docker, Tirion and provider access. It exits nonzero when a required service is unavailable. The live command runs two Tirion advisory agents inside Omega. Publication requires a separate `--write` flag and scoped credentials. See [setup and permissions](docs/operations.md).
@@ -119,7 +136,7 @@ Five role tools handle the evidence. Two model-backed reviewers assess diagnosis
 
 ## Evidence and boundaries
 
-- [Clean CI build at the runtime revision](https://github.com/Manav9547/nightops/actions/runs/50399031309) · [Tests and recovery instructions](docs/operations.md)
+- [Clean CI build at the first runtime revision](https://github.com/Manav9547/nightops/actions/runs/50399031309) · [Tests and recovery instructions](docs/operations.md)
 - [Recorded Tirion and Docker lab](runs/unplug-01/morning.md) · [Process transcript](runs/unplug-01/terminal.jsonl)
 - Automatic repairs cover reproducible reservation regressions or a [split UTF-8 retry failure](docs/operations.md#transport-diagnostics). Each policy permits a change to one specific source file. Sonar issues are collected for human triage. No automatic repair merges or production deployment.
 
@@ -127,4 +144,4 @@ Five role tools handle the evidence. Two model-backed reviewers assess diagnosis
 
 **Tirion** was the primary author of the scaffold, rooms, Omega team, Docker verifier, policy, report, and auditor, with tests. **Codex** handled integration, orchestration, testing, fixes, and PRs.
 
-[AIOps-Guardian](https://github.com/Manav9547/AIOps-Guardian) inspired the separation of service and supervisor. NightOps has its own implementation, scenarios and evidence. See [Tirion session outcomes](runs/development.json) and [an excerpt from the scaffold run](runs/tirion-foundation.txt).
+[AIOps-Guardian](https://github.com/Manav9547/AIOps-Guardian) inspired the separation of service and supervisor. NightOps has its own implementation, scenarios and evidence. See [Tirion’s evidence verifier build](runs/tirion-14.json), [Tirion session outcomes](runs/development.json) and [an excerpt from the scaffold run](runs/tirion-foundation.txt).
