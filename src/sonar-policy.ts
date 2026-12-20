@@ -160,12 +160,7 @@ function numberEdits(file: ts.SourceFile, issue: Issue): string[] {
   return edits;
 }
 
-function stringSort(
-  file: ts.SourceFile,
-  issue: Issue,
-  after: string,
-  files: Record<string, string>,
-) {
+function* sortOffsets(file: ts.SourceFile, issue: Issue, files: Record<string, string>) {
   for (const node of nodes(file)) {
     if (
       !ts.isCallExpression(node) ||
@@ -196,7 +191,28 @@ function stringSort(
       )
         continue;
     } else if (!stringProjection(file, spread.expression, files)) continue;
-    const offset = node.end - 1;
+    yield node.end - 1;
+  }
+}
+export function typedSort(issue: Issue, files: Record<string, string>) {
+  const text = files[issue.path];
+  if (
+    !text ||
+    !allowedPath(issue.path) ||
+    issue.rule !== "typescript:S2871" ||
+    !/\.tsx?$/.test(issue.path)
+  )
+    return false;
+  return [...sortOffsets(source(issue.path, text), issue, files)].length === 1;
+}
+
+function stringSort(
+  file: ts.SourceFile,
+  issue: Issue,
+  after: string,
+  files: Record<string, string>,
+) {
+  for (const offset of sortOffsets(file, issue, files)) {
     const insert = after.slice(offset, offset + after.length - file.text.length);
     const match = /^\(([A-Za-z]{1,20}), ([A-Za-z]{1,20})\) => \1\.localeCompare\(\2\)$/.exec(
       insert,
