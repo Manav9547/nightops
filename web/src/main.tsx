@@ -49,6 +49,7 @@ import {
 import { drawHorizon } from "./horizon";
 import "@fontsource/ibm-plex-mono/latin-500.css";
 import "./style.css";
+import { ShiftReport } from "./shift-report";
 import { Repositories } from "./repositories";
 import { FolderGit2 } from "lucide-react";
 
@@ -572,7 +573,7 @@ function App() {
               {lab
                 ? "CHECKPOINT TEST"
                 : tab === "Morning report"
-                  ? "20 DEC 2026 · UTC"
+                  ? "SHIFT EVIDENCE · UTC"
                   : "OPERATIONS"}
             </div>
             <h1>{tab === "Overview" ? "Mission control" : tab}</h1>
@@ -604,7 +605,10 @@ function App() {
           )}
           <Repositories local={local} active={tab === "Repositories"} />
           {tab === "Repositories" ? null : tab === "Morning report" ? (
-            <Briefing open={(id) => navigate("Overview", id)} />
+            <>
+              <ShiftReport local={local} />
+              <Briefing open={(id) => navigate("Overview", id)} />
+            </>
           ) : tab === "Run history" ? (
             <section className="panel history">
               <div className="panelHead">
