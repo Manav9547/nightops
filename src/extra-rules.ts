@@ -244,7 +244,7 @@ function errorConstructor(node: ts.Node, file: ts.SourceFile): Edit | undefined 
 function semicolon(node: ts.Node, file: ts.SourceFile): Edit | undefined {
   if (
     !ts.isVariableStatement(node) ||
-    !(node.declarationList.flags & ts.NodeFlags.Const) ||
+    node.declarationList.getFirstToken(file)?.kind !== ts.SyntaxKind.ConstKeyword ||
     node.declarationList.declarations.length !== 1 ||
     file.text[node.end - 1] === ";"
   )
