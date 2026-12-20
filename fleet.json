@@ -1,0 +1,32 @@
+[
+  {
+    "repo": "Manav9547/nightops",
+    "key": "Manav9547_nightops",
+    "branch": "main",
+    "root": "",
+    "mode": "transport",
+    "prior": [
+      {
+        "number": 14,
+        "base": "b4b138dfc00da2c9838fef9feded24e34264fb24",
+        "commit": "4df41a5504dfd9461d5eeb99d53095f5fb491711",
+        "ref": "nightops/fix-http-411d019b7167f3b7c5cb24ef9e77514fdc27f3a8f39d11cf42d9d908895c7876"
+      }
+    ]
+  },
+  {
+    "repo": "Manav9547/company-brain",
+    "key": "Manav9547_company-brain",
+    "branch": "main",
+    "root": "frontend",
+    "mode": "draft",
+    "prior": [
+      {
+        "number": 1,
+        "base": "6a67c1a0d3eff8db6851b97d90d6c12f3d15930a",
+        "commit": "1cef42c8e82aacd3ee2094988338b90120d6a295",
+        "ref": "nightops/fix-d993a2718ef1ce2a24f52188bfa0265568614798fea9d91c57432e9356aaf5c2"
+      }
+    ]
+  }
+]

@@ -25,7 +25,8 @@
     "resume": "node src/cli.ts resume",
     "dashboard": "npm --prefix web ci --ignore-scripts && npm --prefix web run build && node src/dashboard.ts",
     "verify:submission": "node lab/submission.ts",
-    "audit": "node src/cli.ts audit"
+    "audit": "node src/cli.ts audit",
+    "fleet": "node lab/fleet.ts"
   },
   "dependencies": {
     "@future-agi/omega-core": "1.5.0",
