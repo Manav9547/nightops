@@ -41,9 +41,14 @@ function dependencies(value: unknown): Record<string, string> {
       !spec
         .trim()
         .replace(/([~^<>=])\s+/g, "$1")
-        .split(/\s*\|\|\s*/)
+        .split("||")
         .every((range) =>
-          range.split(/\s+-\s+|\s+(?=[~^<>=\d*xX])/).every((part) => version.test(part)),
+          range
+            .trim()
+            .replace(/\s+/g, " ")
+            .replaceAll(" - ", " ")
+            .split(" ")
+            .every((part) => version.test(part)),
         )
     ) {
       throw Error("Unsupported dependency specification");
@@ -196,7 +201,7 @@ export function parseTestSummary(output: string): number {
     throw Error("Tests did not all pass");
   const counts: number[] = [];
   for (const match of text.matchAll(
-    /^\s*Tests\s*:?\s+(\d+) passed(?:\s*\((\d+)\)|,\s*(\d+) total)?\s*$/gm,
+    /^[ \t]*Tests:?[ \t]+(\d+) passed(?:[ \t]*\((\d+)\)|,[ \t]*(\d+) total)?[ \t\r]*$/gm,
   )) {
     if (
       (match[2] !== undefined && match[2] !== match[1]) ||

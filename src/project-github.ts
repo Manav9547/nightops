@@ -1,5 +1,5 @@
 import { execFile } from "node:child_process";
-import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { blobText, githubBase, object, tree, type Profile, type Reader } from "./catalog.ts";
 import { repository, safePath } from "./discovery.ts";
 import { resolveExecutable } from "./executable.ts";
@@ -73,10 +73,11 @@ export async function snapshot(profile: Pick<Profile, "repo" | "sha">, root: str
   async function next() {
     for (let file = selected.pop(); file; file = selected.pop()) {
       const text = await blobText(repo, file.sha, read);
-      const digest = createHash("sha1")
-        .update("blob " + file.size + "\0")
-        .update(text)
-        .digest("hex");
+      const digest = execFileSync(
+        resolveExecutable("git"),
+        ["hash-object", "--no-filters", "--stdin"],
+        { input: text, encoding: "utf8", timeout: 8000, windowsHide: true },
+      ).trim();
       if (Buffer.byteLength(text) !== file.size || digest !== file.sha)
         throw Error("Git blob mismatch");
       result[file.path.slice(base.length)] = text;
