@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Progress } from "radix-ui";
 import { ArrowUpRight, GitPullRequestDraft, Radio, Timer, Fingerprint } from "lucide-react";
 import "./shift-report.css";
+import { RepairStories } from "./repair-stories";
 
 type Sample = { action: string; outcome: string; detail: string; utc: string; ms: number };
 type Observation = {
@@ -34,6 +35,7 @@ type Repo = {
     issue: { rule: string; line: number; path: string };
     tests: number;
     build: boolean;
+    failures?: string[];
   };
   confirmed?: { before: number; after: number };
 };
@@ -52,14 +54,17 @@ type Report = {
   repos: Repo[];
   samples: Sample[];
 };
-const archive = import.meta.glob<string>("../../runs/night-06/{handover.json,events.jsonl}", {
-  query: "?raw",
-  import: "default",
-  eager: true,
-});
-function recorded(): Report | null {
-  const summary = archive["../../runs/night-06/handover.json"];
-  const rows = archive["../../runs/night-06/events.jsonl"];
+const archive = import.meta.glob<string>(
+  "../../runs/{night-06,night-07}/{handover.json,events.jsonl}",
+  {
+    query: "?raw",
+    import: "default",
+    eager: true,
+  },
+);
+function recorded(id: string): Report | null {
+  const summary = archive["../../runs/" + id + "/handover.json"];
+  const rows = archive["../../runs/" + id + "/events.jsonl"];
   if (!summary || !rows) return null;
   return {
     ...JSON.parse(summary),
@@ -70,7 +75,8 @@ function recorded(): Report | null {
       .filter((e) => e.role === "Sentinel" && ["poll", "unavailable"].includes(e.outcome)),
   };
 }
-const previous = recorded();
+const previous = recorded("night-06");
+const latest = recorded("night-07");
 const gh = "https://github.com/";
 const slots = Array.from({ length: 96 }, (_, index) => index);
 const at = (ms: number) => new Date(ms).toISOString().slice(11, 16);
@@ -93,8 +99,16 @@ function Reviews({ item }: { item: Repo }) {
             {repair.issue.rule} · Line {repair.issue.line}
           </h3>
           <p>
-            {repair.issue.path.split("/").at(-1)} · {repair.tests} tests
-            {repair.build ? " and build" : ""} passed on both versions.
+            {repair.issue.path.split("/").at(-1)} ·{" "}
+            {repair.failures
+              ? repair.failures.length +
+                " failed before. All " +
+                repair.tests +
+                " focused checks passed twice after the change."
+              : repair.tests +
+                " tests" +
+                (repair.build ? " and build" : "") +
+                " passed on both versions."}
             {confirmed
               ? " Published branch rescan · " +
                 confirmed.before +
@@ -140,7 +154,11 @@ function Reviews({ item }: { item: Repo }) {
           <b>#{d.number}</b>
           <code>{d.commit.slice(0, 7)}</code>
           <span>
-            {d.status === "verified" ? "Sonar " + d.gate + " · " + ci(d.ci ?? "unknown") : d.status}
+            {d.status === "verified"
+              ? "Sonar " + d.gate + " · " + ci(d.ci ?? "unknown")
+              : d.status === "unconfirmed"
+                ? "Cloud unconfirmed"
+                : d.status}
             {d.currentBase === false ? " · Older base" : ""}
           </span>
           <ArrowUpRight />
@@ -185,7 +203,7 @@ function Timeline({ data }: { data: Report }) {
           <div className="sr-lane" key={item.repo}>
             <div className="sr-line">
               <b>{name}</b>
-              <span>{received} scans</span>
+              <span>{received} polls</span>
               {point ? (
                 <>
                   <a
@@ -238,7 +256,7 @@ function Timeline({ data }: { data: Report }) {
         <span>Analysis matched</span>
         <span>Unconfirmed</span>
         <span>Missing or failed</span>
-        <small>Drag either track to compare the same five minutes.</small>
+        <small>Drag a track to compare the same five minutes.</small>
       </div>
     </div>
   );
@@ -273,13 +291,15 @@ export function ShiftReport({ local }: { local: boolean }) {
       clearInterval(timer);
     };
   }, [local]);
-  const data = live ?? previous;
+  const [history, setHistory] = useState(false);
+  const data = history ? previous : (live ?? latest ?? previous);
   if (!data) return null;
   const { meta, schedule, repos } = data;
+  const archived = history || !live;
   const complete = schedule.complete;
   const stale = error || Date.now() - Date.parse(data.updated) > 390000;
   const status = complete
-    ? live
+    ? !archived
       ? "Completed"
       : "Recorded"
     : stale
@@ -304,7 +324,7 @@ export function ShiftReport({ local }: { local: boolean }) {
             })}{" "}
             · Started {meta.started.slice(11, 19)} UTC · {schedule.boots}{" "}
             {schedule.boots === 1 ? "boot" : "boots"} · {schedule.missed} missed ·{" "}
-            {schedule.failures} errors
+            {schedule.failures} failed polls
           </p>
         </div>
         <div className="sr-clock">
@@ -324,7 +344,29 @@ export function ShiftReport({ local }: { local: boolean }) {
           </span>
         </div>
       </div>
-      <Timeline data={data} />
+      {meta.id === "night-07" &&
+        complete &&
+        meta.revision === latest?.meta.revision &&
+        meta.started === latest?.meta.started && <RepairStories />}
+      <div className="sr-switch">
+        <strong>{data.samples.filter((s) => s.outcome === "poll").length} polls returned</strong>
+        <span>
+          {
+            new Set(
+              data.samples
+                .filter((s) => s.outcome === "poll" && JSON.parse(s.detail).analysis)
+                .map((s) => s.action),
+            ).size
+          }{" "}
+          repositories with matching Sonar analyses
+        </span>
+        {previous && latest && (
+          <button type="button" onClick={() => setHistory(!history)}>
+            {history ? "Return to latest shift" : "Compare night-06"}
+          </button>
+        )}
+      </div>
+      <Timeline key={meta.id} data={data} />
       <div className="sr-columns">
         {repos.map((item) => (
           <Reviews key={item.repo} item={item} />
@@ -343,7 +385,9 @@ export function ShiftReport({ local }: { local: boolean }) {
           </a>
         </span>
         <span>Updated {data.updated.slice(11, 19)} UTC</span>
-        {!live && <a href={gh + "Manav9547/nightops/tree/main/runs/night-06"}>All receipts ↗</a>}
+        {archived && (
+          <a href={gh + "Manav9547/nightops/tree/main/runs/" + meta.id}>All receipts ↗</a>
+        )}
       </div>
     </article>
   );
