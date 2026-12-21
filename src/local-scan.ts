@@ -10,10 +10,18 @@ const image =
   "sonarsource/sonar-scanner-cli@sha256:8bb84373f00346f9a579adb7ccb2999f8cd050ab7167fa9ae08a16069de03c84";
 
 // Minimal regular-file archive for docker cp. No git metadata, user settings, links or host mount.
-export function sources(root: string, files: Record<string, string>) {
+export function sources(
+  root: string,
+  files: Record<string, string>,
+  language: "web" | "python" = "web",
+) {
   const chunks: Buffer[] = [];
   for (const [path, text] of Object.entries(files)) {
-    if (!path.startsWith("src/") || !/[.][cm]?[jt]sx?$/i.test(path)) continue;
+    const accepted =
+      language === "python"
+        ? path.endsWith(".py")
+        : path.startsWith("src/") && /[.][cm]?[jt]sx?$/i.test(path);
+    if (!accepted) continue;
     const file = root ? root + "/" + path : path;
     if (!safePath(file) || file.length > 99) throw Error("Unsupported scanner path");
     const data = Buffer.from(text);
@@ -40,7 +48,7 @@ export function sources(root: string, files: Record<string, string>) {
     );
     chunks.push(block, data, Buffer.alloc((512 - (data.length % 512)) % 512));
   }
-  if (!chunks.length) throw Error("No JavaScript or TypeScript sources");
+  if (!chunks.length) throw Error("No supported sources");
   return Buffer.concat([...chunks, Buffer.alloc(1024)]);
 }
 export async function localScan(
@@ -48,6 +56,7 @@ export async function localScan(
   root: string,
   revision: string,
   files: Record<string, string>,
+  language: "web" | "python" = "web",
 ) {
   const token = process.env.NIGHTOPS_LOCAL_TOKEN;
   if (
@@ -57,7 +66,7 @@ export async function localScan(
     !/^[a-f0-9]{40}$/.test(revision)
   )
     throw Error("Local scanner is not configured");
-  const input = sources(root, files);
+  const input = sources(root, files, language);
   const name = "nightops-scan-" + randomUUID();
   const docker = resolveExecutable("docker");
   function call(args: string[], stdin?: Buffer): Promise<string> {
@@ -94,6 +103,7 @@ export async function localScan(
     "-Dsonar.projectKey=" + key,
     "-Dsonar.scm.revision=" + revision,
     "-Dsonar.sources=.",
+    ...(language === "python" ? ["-Dsonar.python.version=3.12"] : []),
     "-Dsonar.sourceEncoding=UTF-8",
     "-Dsonar.scm.disabled=true",
     "-Dsonar.scanner.skipJreProvisioning=true",
