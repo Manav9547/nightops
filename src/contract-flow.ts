@@ -77,7 +77,8 @@ function validateProbes(runs: Probes, expected: readonly string[]) {
   const [one, two] = runs;
   if (!one || !two || one.tests !== two.tests || one.tests <= 0)
     throw Error("Unstable contract count");
-  const normalized = (items: readonly string[]) => JSON.stringify([...items].sort());
+  const normalized = (items: readonly string[]) =>
+    JSON.stringify([...items].sort((a, b) => a.localeCompare(b)));
   if (runs.some((run) => normalized(run.failed) !== normalized(expected)))
     throw Error("Unexpected contract failures");
   return one.tests;
