@@ -2,7 +2,7 @@ FROM node:24.24.0-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66f
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
-COPY tsconfig.json biome.json nightops.json ./
+COPY tsconfig.json biome.json nightops.json fleet-contracts.json ./
 COPY examples ./examples
 COPY lab ./lab
 COPY src ./src

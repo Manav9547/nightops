@@ -4,6 +4,7 @@
 !biome.json
 !tsconfig.json
 !nightops.json
+!fleet-contracts.json
 !src/
 !tests/
 !examples/
