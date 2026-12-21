@@ -1,1 +1,2 @@
 * text=auto eol=lf
+runs/night-07*/*.patch -text -diff

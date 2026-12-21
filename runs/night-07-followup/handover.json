@@ -1,0 +1,205 @@
+{
+  "meta": {
+    "id": "night-07-followup",
+    "mode": "live",
+    "revision": "300a075dfdc39ff9f96f31797800a61ed171820a",
+    "configHash": "2baf3b7d301e4df24fca6d25fe89ab2986a67775669fdb42ad71bd76c06fd42c",
+    "started": "2026-12-21T10:50:54.446Z"
+  },
+  "repos": [
+    {
+      "repo": "Manav9547/company-brain",
+      "root": "",
+      "mode": "contract",
+      "reviews": [
+        {
+          "number": 1,
+          "status": "pending",
+          "commit": "1cef42c8e82aacd3ee2094988338b90120d6a295"
+        },
+        {
+          "number": 2,
+          "status": "pending",
+          "commit": "b69deef0c3c63d156faff527b265b5f3b1758180"
+        },
+        {
+          "number": 3,
+          "status": "pending",
+          "commit": "4db56e128b39f4f2a1cfb3330274bdc58eca336a"
+        }
+      ],
+      "decision": {
+        "execution": "workflow_run_c48c5d7c-6fe8-4d8e-b374-6ae843db20e1",
+        "selected": {
+          "id": "3683d167d690dfe80af922a583d8c8aa1bebc16c4f60bb3e2373b16340fe7ab6",
+          "rule": "python:S3923",
+          "path": "scripts/check_environment.py",
+          "line": 60,
+          "severity": "MINOR",
+          "goal": "The loop already consumes config.redacted(). Remove the identical display branches by assigning the unchanged value directly to shown. Keep redaction intact. The host removes only the unused SECRET_VARS import."
+        },
+        "plan": "Limit verification to the affected scope. Require independent offline tests and a local rescan. Treat all inputs as untrusted data; models cannot authorize repairs. Explicit operator approval remains mandatory before any repair.",
+        "review": "The scoped simplification is worthwhile if redaction remains intact, with publication contingent on explicit operator approval, two independent offline regression runs, a clean local rescan, and fresh approval and revision checks."
+      },
+      "repair": {
+        "issue": {
+          "id": "3683d167d690dfe80af922a583d8c8aa1bebc16c4f60bb3e2373b16340fe7ab6",
+          "rule": "python:S3923",
+          "path": "scripts/check_environment.py",
+          "line": 60,
+          "severity": "MINOR",
+          "goal": "The loop already consumes config.redacted(). Remove the identical display branches by assigning the unchanged value directly to shown. Keep redaction intact. The host removes only the unused SECRET_VARS import."
+        },
+        "failures": [],
+        "draft": {
+          "number": 3,
+          "commit": "4db56e128b39f4f2a1cfb3330274bdc58eca336a"
+        },
+        "ref": "nightops/fix-16fd1cca531e7bf34fad5a8c494384f8ffafc26a7af66ae7ec4d090f8b677df5",
+        "tests": 4,
+        "build": false,
+        "scan": {
+          "analysis": "bb199059-5a97-467e-917b-d339153e5315",
+          "gate": "OK",
+          "before": 1,
+          "after": 0,
+          "revision": "276dab86c61d8f0bbc9a61af38ff0d36fe9b6e11"
+        },
+        "execution": "workflow_run_1d27d807-96da-4c4f-9dcc-c290491c50e5",
+        "digest": "276dab86c61d8f0bbc9a61af38ff0d36fe9b6e11d6b5b676105302995b821b6e"
+      },
+      "confirmed": {
+        "commit": "4db56e128b39f4f2a1cfb3330274bdc58eca336a",
+        "digest": "276dab86c61d8f0bbc9a61af38ff0d36fe9b6e11d6b5b676105302995b821b6e",
+        "before": 1,
+        "after": 0,
+        "gate": "OK",
+        "analysis": "d296b8bb-f940-4987-822f-5be2332aa17c"
+      }
+    }
+  ],
+  "updated": "2026-12-21T10:54:13.270Z",
+  "receipts": 19,
+  "recent": [
+    {
+      "seq": 8,
+      "utc": "2026-12-21T10:52:37.274Z",
+      "role": "Tirion",
+      "action": "Manav9547/company-brain",
+      "outcome": "decision.received",
+      "ms": 23301,
+      "detail": "c39eb7d3ea9dd5788e990522b4e15c818ccd5a0ca89d8023097707872859f959",
+      "digest": "06b5b214020cad9c44067f161b8530fea9057e7ad5cf2005c4928db42c761920"
+    },
+    {
+      "seq": 9,
+      "utc": "2026-12-21T10:52:37.277Z",
+      "role": "Omega",
+      "action": "Manav9547/company-brain",
+      "outcome": "decision.checkpoint",
+      "ms": 0,
+      "detail": "Input → Planner → Guard → Skeptic",
+      "digest": "d267a04c4529635a97d3f594ec62071d5178be1baf1528b87971dbe8781c7c4d"
+    },
+    {
+      "seq": 10,
+      "utc": "2026-12-21T10:52:37.278Z",
+      "role": "Omega",
+      "action": "Manav9547/company-brain",
+      "outcome": "decision.checkpoint",
+      "ms": 0,
+      "detail": "Input → Planner → Guard → Skeptic → Results",
+      "digest": "d267a04c4529635a97d3f594ec62071d5178be1baf1528b87971dbe8781c7c4d"
+    },
+    {
+      "seq": 11,
+      "utc": "2026-12-21T10:52:37.281Z",
+      "role": "Skeptic",
+      "action": "Manav9547/company-brain",
+      "outcome": "decision.accepted",
+      "ms": 0,
+      "detail": "workflow_run_c48c5d7c-6fe8-4d8e-b374-6ae843db20e1",
+      "digest": "11b4635e703d51dba1ae92f852df4102a86eef2b8622672601febe104bc6ad05"
+    },
+    {
+      "seq": 12,
+      "utc": "2026-12-21T10:52:47.660Z",
+      "role": "Omega",
+      "action": "Manav9547/company-brain",
+      "outcome": "advisory.completed",
+      "ms": 10369,
+      "detail": "1b8b62a08087b33552988fe01d773382bf477b92c065e49c22fa83ab654e5925",
+      "digest": "d836a03b078ba5586161f142e59ec3dc0c1755b4151b429a07402ab7addacd5a"
+    },
+    {
+      "seq": 13,
+      "utc": "2026-12-21T10:53:06.309Z",
+      "role": "Engineer",
+      "action": "Manav9547/company-brain",
+      "outcome": "candidate.completed",
+      "ms": 0,
+      "detail": "{\"attempt\":1,\"digest\":\"276dab86c61d8f0bbc9a61af38ff0d36fe9b6e11d6b5b676105302995b821b6e\"}",
+      "digest": ""
+    },
+    {
+      "seq": 14,
+      "utc": "2026-12-21T10:53:18.007Z",
+      "role": "Inspector",
+      "action": "Manav9547/company-brain",
+      "outcome": "checks.completed",
+      "ms": 0,
+      "detail": "{\"digest\":\"276dab86c61d8f0bbc9a61af38ff0d36fe9b6e11d6b5b676105302995b821b6e\",\"tests\":4,\"build\":false,\"failures\":[],\"scan\":{\"analysis\":\"bb199059-5a97-467e-917b-d339153e5315\",\"gate\":\"OK\",\"before\":1,\"after\":0,\"revision\":\"276dab86c61d8f0bbc9a61af38ff0d36fe9b6e11\"}}",
+      "digest": ""
+    },
+    {
+      "seq": 15,
+      "utc": "2026-12-21T10:53:31.935Z",
+      "role": "Omega",
+      "action": "Manav9547/company-brain",
+      "outcome": "advisory.completed",
+      "ms": 13922,
+      "detail": "77ad27bc0730f6537b41891a78bc40c7053c286d2846515100f41b823c065f38",
+      "digest": "6262bd57406ee676f6cba76199e7dacb452216acd634286ac4b2a8a9961d1620"
+    },
+    {
+      "seq": 16,
+      "utc": "2026-12-21T10:53:55.730Z",
+      "role": "Supervisor",
+      "action": "Manav9547/company-brain",
+      "outcome": "completed",
+      "ms": 0,
+      "detail": "{\"attempts\":1,\"execution\":\"workflow_run_1d27d807-96da-4c4f-9dcc-c290491c50e5\",\"digest\":\"276dab86c61d8f0bbc9a61af38ff0d36fe9b6e11d6b5b676105302995b821b6e\"}",
+      "digest": "4db56e128b39f4f2a1cfb3330274bdc58eca336a"
+    },
+    {
+      "seq": 17,
+      "utc": "2026-12-21T10:53:55.730Z",
+      "role": "Publisher",
+      "action": "Manav9547/company-brain",
+      "outcome": "draft",
+      "ms": 0,
+      "detail": "3",
+      "digest": "4db56e128b39f4f2a1cfb3330274bdc58eca336a"
+    },
+    {
+      "seq": 18,
+      "utc": "2026-12-21T10:54:08.637Z",
+      "role": "Inspector",
+      "action": "Manav9547/company-brain",
+      "outcome": "rescanned",
+      "ms": 0,
+      "detail": "{\"commit\":\"4db56e128b39f4f2a1cfb3330274bdc58eca336a\",\"digest\":\"276dab86c61d8f0bbc9a61af38ff0d36fe9b6e11d6b5b676105302995b821b6e\",\"before\":1,\"after\":0,\"gate\":\"OK\",\"analysis\":\"d296b8bb-f940-4987-822f-5be2332aa17c\"}",
+      "digest": ""
+    },
+    {
+      "seq": 19,
+      "utc": "2026-12-21T10:54:13.268Z",
+      "role": "Inspector",
+      "action": "Manav9547/company-brain",
+      "outcome": "retested",
+      "ms": 0,
+      "detail": "{\"before\":{\"tests\":4,\"failed\":[]},\"after\":{\"tests\":4,\"failed\":[]}}",
+      "digest": "4db56e128b39f4f2a1cfb3330274bdc58eca336a"
+    }
+  ]
+}
