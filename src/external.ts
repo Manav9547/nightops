@@ -8,6 +8,7 @@ import { localScan } from "./local-scan.ts";
 import { validatePackage, verifyPackage } from "./npm-sandbox.ts";
 import { authenticatedRead, prefix, scope, snapshot, writer } from "./project-github.ts";
 import { publish } from "./publish.ts";
+import { reliable } from "./reliable.ts";
 import { adviser } from "./shift.ts";
 import { family, rules } from "./rule-book.ts";
 import { validateChange } from "./sonar-policy.ts";
@@ -16,7 +17,7 @@ import { runTeam, type TeamRole } from "./team.ts";
 import { ask, applyReplacement } from "./worker.ts";
 
 type Logger = (text: string) => void;
-export const projectRead = authenticatedRead(readProject);
+export const projectRead = reliable(authenticatedRead(readProject));
 export const localKey = (repo: string, root: string) =>
   "nightops_" + hash(repo + "#" + root).slice(0, 20);
 export function pinned(profile: Profile, sha: string) {

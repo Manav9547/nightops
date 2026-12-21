@@ -1,11 +1,12 @@
 import { renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Profile } from "./catalog.ts";
-import { projectRead } from "./external.ts";
+import { authenticatedRead } from "./project-github.ts";
+import { reliable } from "./reliable.ts";
 import { approved, type Target } from "./fleet-policy.ts";
 import { attempt, confirmRemoval, type Published } from "./fleet-repair.ts";
 import { checkDraft, replay, watched } from "./fleet-review.ts";
-import { inspect } from "./inspection.ts";
+import { inspect, readProject } from "./inspection.ts";
 import { hash, type Ledger } from "./ledger.ts";
 import { redact } from "./report.ts";
 import { candidates } from "./targets.ts";
@@ -85,6 +86,11 @@ function record(db: Ledger, t: Target, p: Profile, slot: number, ms: number) {
   });
 }
 
+export function withinFleetDeadline(started: string, stopping: boolean, now = Date.now()): boolean {
+  const start = Date.parse(started);
+  return !stopping && Number.isFinite(start) && now >= start && now - start < 8 * 60 * 60_000;
+}
+
 export async function runFleet(db: Ledger, targets: Target[], stopping: () => boolean) {
   const folder = join(".nightops", "fleet");
   const report = join(folder, "live", db.meta.id);
@@ -109,7 +115,7 @@ export async function runFleet(db: Ledger, targets: Target[], stopping: () => bo
   };
   const jobs = new Map<string, Promise<void>>();
   function queue(key: string, repo: string, work: () => Promise<void>) {
-    if (jobs.has(key) || stopping()) return;
+    if (jobs.has(key) || !beforeDeadline()) return;
     jobs.set(
       key,
       work()
@@ -128,19 +134,19 @@ export async function runFleet(db: Ledger, targets: Target[], stopping: () => bo
         }),
     );
   }
-  const beforeCutoff = () => !stopping() && Date.now() - Date.parse(db.meta.started) < 30 * 60_000;
+  const beforeDeadline = () => withinFleetDeadline(db.meta.started, stopping());
   function maintain(t: Target, p: Profile, slot: number) {
     const { repo } = t;
     const result = db.read<Published>("published:" + repo);
     if (slot % 12 === 0 && t.mode === "transport")
       queue("replay:" + repo, repo, () => replay(db, t, p));
-    if (!result && approved(t, p) && beforeCutoff())
-      queue("repair:" + repo, repo, () => attempt(db, t, p, beforeCutoff));
-    if (result && !db.read("confirmed:" + repo) && slot < 12)
+    if (!result && approved(t, p) && beforeDeadline())
+      queue("repair:" + repo, repo, () => attempt(db, t, p, beforeDeadline));
+    if (result && !db.read("confirmed:" + repo))
       queue("verify:" + repo, repo, () => confirmRemoval(db, result));
     for (const draft of watched(t, result)) {
       const last = db.read<{ status: string }>("pr:" + repo + ":" + draft.number);
-      if (slot % 6 === 0 || slot === 95 || !last || (last.status !== "verified" && slot < 12))
+      if (slot % 6 === 0 || slot === 95 || !last || last.status !== "verified")
         queue("review:" + repo + ":" + draft.number, repo, () => checkDraft(db, draft, p.sha));
     }
   }
@@ -148,7 +154,11 @@ export async function runFleet(db: Ledger, targets: Target[], stopping: () => bo
   async function poll(t: Target, slot: number) {
     const start = performance.now();
     try {
-      const p = await inspect(t.repo, t.key, projectRead);
+      if (!beforeDeadline()) return;
+      const read = reliable(authenticatedRead(readProject), (origin, attempt) => {
+        db.event("Sentinel", t.repo, "retry", origin + " · attempt " + attempt);
+      });
+      const p = await inspect(t.repo, t.key, read);
       record(db, t, p, slot, performance.now() - start);
       maintain(t, p, slot);
     } catch {

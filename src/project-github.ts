@@ -4,6 +4,7 @@ import { blobText, githubBase, object, tree, type Profile, type Reader } from ".
 import { repository, safePath } from "./discovery.ts";
 import { resolveExecutable } from "./executable.ts";
 import { projectClient } from "./github.ts";
+import { ReadFailure } from "./reliable.ts";
 
 // gh owns the local login. No token is passed to a model, repository or verifier.
 function api(route: string, body?: object, optional = false): Promise<unknown> {
@@ -28,8 +29,17 @@ function api(route: string, body?: object, optional = false): Promise<unknown> {
       (error, stdout, stderr) => {
         if (error) {
           if (optional && stderr.includes("HTTP 404")) return resolve(null);
+          const status = /\bHTTP (\d{3})\b/.exec(stderr);
+          if (status) return reject(new ReadFailure(Number(status[1])));
+          const transport =
+            error.killed ||
+            /\b(?:connection reset|connection refused|network is unreachable|i\/o timeout|TLS handshake timeout|temporary failure in name resolution|no such host|unexpected EOF)\b/i.test(
+              stderr,
+            );
           return reject(
-            Error("GitHub request failed. Check repository access and gh auth status."),
+            transport
+              ? new ReadFailure(undefined, true)
+              : Error("GitHub request failed. Check repository access and gh auth status."),
           );
         }
         try {
