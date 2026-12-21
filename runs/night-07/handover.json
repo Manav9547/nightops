@@ -1,0 +1,399 @@
+{
+  "meta": {
+    "id": "night-07",
+    "mode": "live",
+    "revision": "5045c1af98e1f6b1a2de651acaeff47a28263d8b",
+    "started": "2026-12-21T02:48:00.571Z",
+    "configHash": "c416dd8996c83d7b991f51d3f66c6ad6c5120079f34d2334c585247c36cd48ec"
+  },
+  "schedule": {
+    "boots": 1,
+    "missed": 0,
+    "failures": 0,
+    "elapsedMs": 28810006,
+    "continuousMs": 28809984.0406,
+    "complete": true,
+    "uninterrupted": true
+  },
+  "repos": [
+    {
+      "repo": "Manav9547/nightops",
+      "root": "",
+      "mode": "transport",
+      "latest": {
+        "slot": 95,
+        "checked": "2026-12-21T10:43:05.537Z",
+        "sha": "5045c1af98e1f6b1a2de651acaeff47a28263d8b",
+        "ci": "success",
+        "gate": "OK",
+        "analysis": "dd0cde4d-424f-4bb3-bea4-1ef91d673c08",
+        "findings": 0,
+        "eligible": 0,
+        "execution": "workflow_run_dddc7626-4fed-4727-aff1-dcefd0676066"
+      },
+      "reviews": [
+        {
+          "number": 14,
+          "base": "b4b138dfc00da2c9838fef9feded24e34264fb24",
+          "observed": "2026-12-21T10:43:05.539Z",
+          "currentBase": false,
+          "commit": "4df41a5504dfd9461d5eeb99d53095f5fb491711",
+          "analysis": "2026-12-19T14:21:30+0000",
+          "gate": "OK",
+          "newIssues": 0,
+          "ci": "success",
+          "status": "verified"
+        }
+      ],
+      "replay": {
+        "number": 14,
+        "commit": "4df41a5504dfd9461d5eeb99d53095f5fb491711",
+        "base": "b4b138dfc00da2c9838fef9feded24e34264fb24",
+        "current": "5045c1af98e1f6b1a2de651acaeff47a28263d8b",
+        "digest": "159ff5cf26751a48676b044b8d51fda61cf8c6a3ff4bfd7baf25d533ade46db3",
+        "retry": 409,
+        "control": true
+      }
+    },
+    {
+      "repo": "Manav9547/GlobalLaunchAI",
+      "root": "",
+      "mode": "contract",
+      "latest": {
+        "slot": 95,
+        "checked": "2026-12-21T10:43:04.227Z",
+        "sha": "b9618bb60b14ec74b4848aa087e0165faf6016b9",
+        "ci": "none",
+        "gate": "not connected",
+        "analysis": "",
+        "findings": null,
+        "eligible": null,
+        "policy": "reserved",
+        "execution": "workflow_run_279afda8-82ef-40f1-8420-adc3d1b17a21"
+      },
+      "reviews": [
+        {
+          "number": 1,
+          "base": "b9618bb60b14ec74b4848aa087e0165faf6016b9",
+          "observed": "2026-12-21T10:43:04.244Z",
+          "currentBase": true,
+          "status": "unconfirmed",
+          "commit": "9b684b524019d3a86a85d33d668b52a9cf7b3e9b"
+        }
+      ],
+      "decision": {
+        "execution": "workflow_run_c5b44215-0a0c-436c-ab37-a407699def74",
+        "selected": {
+          "id": "857970888a6683b31cf5dbfe3fb6b225fa0c53034acddcddc97038d182ce2232",
+          "rule": "contract:bounded-score",
+          "path": "backend/get_final_shortlist.py",
+          "line": 90,
+          "severity": "MAJOR",
+          "goal": "The documented safe_norm range is 0 to 1. Negative inputs produce a negative score or an inverted score above 1. Clamp the quotient with nested min and max and floating bounds 0.0 and 1.0, keeping null and fractional behavior."
+        },
+        "plan": "Advise only: require trusted policy and fresh operator approval/revision checks; restrict to one-line clamp. Independently run offline regressions twice for both failures, bounds, nulls and fractions; locally rescan Sonar with no new issues before one unmerged draft. Never merge/deploy.",
+        "review": "The one-line clamp is a worthwhile scoped attempt, conditional on trusted policy, fresh operator approval and revision checks, two independent offline regression runs, and a local Sonar rescan with no new issues before one unmerged draft."
+      },
+      "repair": {
+        "issue": {
+          "id": "857970888a6683b31cf5dbfe3fb6b225fa0c53034acddcddc97038d182ce2232",
+          "rule": "contract:bounded-score",
+          "path": "backend/get_final_shortlist.py",
+          "line": 90,
+          "severity": "MAJOR",
+          "goal": "The documented safe_norm range is 0 to 1. Negative inputs produce a negative score or an inverted score above 1. Clamp the quotient with nested min and max and floating bounds 0.0 and 1.0, keeping null and fractional behavior."
+        },
+        "failures": [
+          "negative",
+          "negative-inverted"
+        ],
+        "draft": {
+          "number": 1,
+          "commit": "9b684b524019d3a86a85d33d668b52a9cf7b3e9b"
+        },
+        "ref": "nightops/fix-9d0baa8ada680526c2ba543f5e4857ab0d7702cb4a95524014ee8cd4f31b1ae2",
+        "tests": 8,
+        "build": false,
+        "scan": {
+          "analysis": "af9dff93-cd7d-4eef-9615-50db5009d0c9",
+          "gate": "OK",
+          "before": 0,
+          "after": 0,
+          "revision": "5ef70a6ff57479440eab3c86211764df5ccae426"
+        },
+        "execution": "workflow_run_1805cc77-5085-476d-a636-eb192cb7aee8",
+        "digest": "5ef70a6ff57479440eab3c86211764df5ccae4268045a477e18a52ea34661a44"
+      },
+      "confirmed": {
+        "commit": "9b684b524019d3a86a85d33d668b52a9cf7b3e9b",
+        "digest": "5ef70a6ff57479440eab3c86211764df5ccae4268045a477e18a52ea34661a44",
+        "before": 0,
+        "after": 0,
+        "gate": "OK",
+        "analysis": "ac65382a-017a-4454-a531-994c4969cf8e"
+      }
+    },
+    {
+      "repo": "Manav9547/DALL-NEXUS",
+      "root": "",
+      "mode": "contract",
+      "latest": {
+        "slot": 95,
+        "checked": "2026-12-21T10:43:04.149Z",
+        "sha": "74d48a65d58c02807f0613536aa96a0d12d1a155",
+        "ci": "none",
+        "gate": "not connected",
+        "analysis": "",
+        "findings": null,
+        "eligible": null,
+        "policy": "reserved",
+        "execution": "workflow_run_905b344a-8617-45d6-acc5-836f7677f77c"
+      },
+      "reviews": [
+        {
+          "number": 1,
+          "base": "74d48a65d58c02807f0613536aa96a0d12d1a155",
+          "observed": "2026-12-21T10:43:04.171Z",
+          "currentBase": true,
+          "status": "unconfirmed",
+          "commit": "9a2770a6a601b8235d61c8bf3a2660cd89da58b9"
+        }
+      ],
+      "decision": {
+        "execution": "workflow_run_a6852f11-66df-4b0b-813c-9081d227fcf3",
+        "selected": {
+          "id": "581383ea67da143b0df1a5fa523b47e30a6908be2d51fd5a07ceb93baa253c9b",
+          "rule": "contract:name-boundary",
+          "path": "nexusid4/backend/services/resolution/normalize.py",
+          "line": 138,
+          "severity": "MAJOR",
+          "goal": "Zinc and Syncorp lose letters. Keep the existing endswith guard and require that the whole name equals the suffix or that the preceding character is not alphanumeric. Use len(suffix_stripped) == len(suffix) and not suffix_stripped[-len(suffix) - 1].isalnum() as the two alternatives. Preserve punctuation boundaries and standalone suffixes."
+        },
+        "plan": "Advise the one-line boundary fix only under verified trusted policy and operator approval. Require independent offline tests twice for Zinc, Syncorp, punctuation and standalone suffixes; local Sonar rescan with no new issues; fresh approval and pinned-revision checks before one draft. Never merge.",
+        "review": "The scoped boundary fix merits an attempt, contingent on verified policy and operator approval, independent offline regression tests twice, a local Sonar rescan with no new issues, and fresh approval and pinned-revision checks before one unmerged draft."
+      },
+      "repair": {
+        "issue": {
+          "id": "581383ea67da143b0df1a5fa523b47e30a6908be2d51fd5a07ceb93baa253c9b",
+          "rule": "contract:name-boundary",
+          "path": "nexusid4/backend/services/resolution/normalize.py",
+          "line": 138,
+          "severity": "MAJOR",
+          "goal": "Zinc and Syncorp lose letters. Keep the existing endswith guard and require that the whole name equals the suffix or that the preceding character is not alphanumeric. Use len(suffix_stripped) == len(suffix) and not suffix_stripped[-len(suffix) - 1].isalnum() as the two alternatives. Preserve punctuation boundaries and standalone suffixes."
+        },
+        "failures": [
+          "zinc",
+          "syncorp"
+        ],
+        "draft": {
+          "number": 1,
+          "commit": "9a2770a6a601b8235d61c8bf3a2660cd89da58b9"
+        },
+        "ref": "nightops/fix-8b161a7f19cdfe6cfb45ff99ea13849435ed1a771c2d3acc777e4181174c73b6",
+        "tests": 7,
+        "build": false,
+        "scan": {
+          "analysis": "6220f3a2-d1b4-49a1-af82-487906fd6e92",
+          "gate": "OK",
+          "before": 0,
+          "after": 0,
+          "revision": "f893967b825c185156119f9fd1262e2fc85d2a1b"
+        },
+        "execution": "workflow_run_39f62e6b-72db-4fc1-a363-23401d0f6ee1",
+        "digest": "f893967b825c185156119f9fd1262e2fc85d2a1b10cb08ce7d9141b0ad87352f"
+      },
+      "confirmed": {
+        "commit": "9a2770a6a601b8235d61c8bf3a2660cd89da58b9",
+        "digest": "f893967b825c185156119f9fd1262e2fc85d2a1b10cb08ce7d9141b0ad87352f",
+        "before": 0,
+        "after": 0,
+        "gate": "OK",
+        "analysis": "8bb1085f-8629-40b8-a672-3e9a8933a93c"
+      }
+    },
+    {
+      "repo": "Manav9547/company-brain",
+      "root": "",
+      "mode": "contract",
+      "latest": {
+        "slot": 95,
+        "checked": "2026-12-21T10:43:05.337Z",
+        "sha": "6a67c1a0d3eff8db6851b97d90d6c12f3d15930a",
+        "ci": "none",
+        "gate": "NONE",
+        "analysis": "ba843549-cb45-4ca2-b73b-a5c0487337ea",
+        "findings": 18,
+        "eligible": null,
+        "policy": "enabled",
+        "execution": "workflow_run_d78f2d64-567f-4320-965d-0b7c10a6a267"
+      },
+      "reviews": [
+        {
+          "number": 1,
+          "base": "6a67c1a0d3eff8db6851b97d90d6c12f3d15930a",
+          "observed": "2026-12-21T10:43:05.344Z",
+          "currentBase": true,
+          "commit": "1cef42c8e82aacd3ee2094988338b90120d6a295",
+          "analysis": "2026-12-20T09:26:29+0000",
+          "gate": "OK",
+          "newIssues": 0,
+          "ci": "none",
+          "status": "verified"
+        },
+        {
+          "number": 2,
+          "base": "6a67c1a0d3eff8db6851b97d90d6c12f3d15930a",
+          "observed": "2026-12-21T10:43:05.360Z",
+          "currentBase": true,
+          "commit": "b69deef0c3c63d156faff527b265b5f3b1758180",
+          "analysis": "2026-12-20T13:21:43+0000",
+          "gate": "OK",
+          "newIssues": 0,
+          "ci": "none",
+          "status": "verified"
+        }
+      ]
+    },
+    {
+      "repo": "Manav9547/AIOps-Guardian",
+      "root": "",
+      "mode": "monitor",
+      "latest": {
+        "slot": 95,
+        "checked": "2026-12-21T10:43:04.281Z",
+        "sha": "9342a363e382ca6eb1e30f19960f695cd8968130",
+        "ci": "none",
+        "gate": "not connected",
+        "analysis": "",
+        "findings": null,
+        "eligible": 0,
+        "execution": "workflow_run_bbcfda0c-b80a-4fed-80dd-03b3170bc7a0"
+      },
+      "reviews": []
+    }
+  ],
+  "updated": "2026-12-21T10:48:10.604Z",
+  "receipts": 652,
+  "recent": [
+    {
+      "seq": 641,
+      "utc": "2026-12-21T10:43:04.150Z",
+      "role": "Sentinel",
+      "action": "Manav9547/DALL-NEXUS",
+      "outcome": "poll",
+      "ms": 3556,
+      "detail": "{\"slot\":95,\"checked\":\"2026-12-21T10:43:04.149Z\",\"sha\":\"74d48a65d58c02807f0613536aa96a0d12d1a155\",\"ci\":\"none\",\"gate\":\"not connected\",\"analysis\":\"\",\"findings\":null,\"eligible\":null,\"policy\":\"reserved\",\"execution\":\"workflow_run_905b344a-8617-45d6-acc5-836f7677f77c\"}",
+      "digest": "ec7226f6a6f4195bcaf5fb170a02f8d0f13d6066da57d865e2463946e3b6c32e"
+    },
+    {
+      "seq": 642,
+      "utc": "2026-12-21T10:43:04.227Z",
+      "role": "Sentinel",
+      "action": "Manav9547/GlobalLaunchAI",
+      "outcome": "poll",
+      "ms": 3636,
+      "detail": "{\"slot\":95,\"checked\":\"2026-12-21T10:43:04.227Z\",\"sha\":\"b9618bb60b14ec74b4848aa087e0165faf6016b9\",\"ci\":\"none\",\"gate\":\"not connected\",\"analysis\":\"\",\"findings\":null,\"eligible\":null,\"policy\":\"reserved\",\"execution\":\"workflow_run_279afda8-82ef-40f1-8420-adc3d1b17a21\"}",
+      "digest": "84dbe108c1cabc150c7ff5dec7d5666d411a9419885943831636d215e814e604"
+    },
+    {
+      "seq": 643,
+      "utc": "2026-12-21T10:43:04.282Z",
+      "role": "Sentinel",
+      "action": "Manav9547/AIOps-Guardian",
+      "outcome": "poll",
+      "ms": 3685,
+      "detail": "{\"slot\":95,\"checked\":\"2026-12-21T10:43:04.281Z\",\"sha\":\"9342a363e382ca6eb1e30f19960f695cd8968130\",\"ci\":\"none\",\"gate\":\"not connected\",\"analysis\":\"\",\"findings\":null,\"eligible\":0,\"execution\":\"workflow_run_bbcfda0c-b80a-4fed-80dd-03b3170bc7a0\"}",
+      "digest": "ebc093af412eb9f7e3af76f51792d0e5589645231394278e2e4271511faf82bf"
+    },
+    {
+      "seq": 644,
+      "utc": "2026-12-21T10:43:05.338Z",
+      "role": "Sentinel",
+      "action": "Manav9547/company-brain",
+      "outcome": "poll",
+      "ms": 4742,
+      "detail": "{\"slot\":95,\"checked\":\"2026-12-21T10:43:05.337Z\",\"sha\":\"6a67c1a0d3eff8db6851b97d90d6c12f3d15930a\",\"ci\":\"none\",\"gate\":\"NONE\",\"analysis\":\"ba843549-cb45-4ca2-b73b-a5c0487337ea\",\"findings\":18,\"eligible\":null,\"policy\":\"enabled\",\"execution\":\"workflow_run_d78f2d64-567f-4320-965d-0b7c10a6a267\"}",
+      "digest": "89ffb7bb1309f824576594597ecd0c18ee6ee4c848ae98b2e2c64a040824adea"
+    },
+    {
+      "seq": 645,
+      "utc": "2026-12-21T10:43:05.538Z",
+      "role": "Sentinel",
+      "action": "Manav9547/nightops",
+      "outcome": "poll",
+      "ms": 4949,
+      "detail": "{\"slot\":95,\"checked\":\"2026-12-21T10:43:05.537Z\",\"sha\":\"5045c1af98e1f6b1a2de651acaeff47a28263d8b\",\"ci\":\"success\",\"gate\":\"OK\",\"analysis\":\"dd0cde4d-424f-4bb3-bea4-1ef91d673c08\",\"findings\":0,\"eligible\":0,\"execution\":\"workflow_run_dddc7626-4fed-4727-aff1-dcefd0676066\"}",
+      "digest": "abbc69383ab2b98e20b8ec6da54412dfb4a38c36143eec665df10fb036ffd674"
+    },
+    {
+      "seq": 646,
+      "utc": "2026-12-21T10:43:06.176Z",
+      "role": "Reviewer",
+      "action": "Manav9547/GlobalLaunchAI",
+      "outcome": "unconfirmed",
+      "ms": 0,
+      "detail": "{\"number\":1,\"base\":\"b9618bb60b14ec74b4848aa087e0165faf6016b9\",\"observed\":\"2026-12-21T10:43:04.244Z\",\"currentBase\":true,\"status\":\"unconfirmed\",\"commit\":\"9b684b524019d3a86a85d33d668b52a9cf7b3e9b\"}",
+      "digest": ""
+    },
+    {
+      "seq": 647,
+      "utc": "2026-12-21T10:43:06.189Z",
+      "role": "Reviewer",
+      "action": "Manav9547/DALL-NEXUS",
+      "outcome": "unconfirmed",
+      "ms": 0,
+      "detail": "{\"number\":1,\"base\":\"74d48a65d58c02807f0613536aa96a0d12d1a155\",\"observed\":\"2026-12-21T10:43:04.171Z\",\"currentBase\":true,\"status\":\"unconfirmed\",\"commit\":\"9a2770a6a601b8235d61c8bf3a2660cd89da58b9\"}",
+      "digest": ""
+    },
+    {
+      "seq": 648,
+      "utc": "2026-12-21T10:43:08.897Z",
+      "role": "Inspector",
+      "action": "Manav9547/DALL-NEXUS",
+      "outcome": "retested",
+      "ms": 0,
+      "detail": "{\"before\":{\"tests\":7,\"failed\":[\"zinc\",\"syncorp\"]},\"after\":{\"tests\":7,\"failed\":[]}}",
+      "digest": "9a2770a6a601b8235d61c8bf3a2660cd89da58b9"
+    },
+    {
+      "seq": 649,
+      "utc": "2026-12-21T10:43:09.163Z",
+      "role": "Reviewer",
+      "action": "Manav9547/company-brain",
+      "outcome": "verified",
+      "ms": 0,
+      "detail": "{\"number\":2,\"base\":\"6a67c1a0d3eff8db6851b97d90d6c12f3d15930a\",\"observed\":\"2026-12-21T10:43:05.360Z\",\"currentBase\":true,\"commit\":\"b69deef0c3c63d156faff527b265b5f3b1758180\",\"analysis\":\"2026-12-20T13:21:43+0000\",\"gate\":\"OK\",\"newIssues\":0,\"ci\":\"none\",\"status\":\"verified\"}",
+      "digest": ""
+    },
+    {
+      "seq": 650,
+      "utc": "2026-12-21T10:43:09.189Z",
+      "role": "Reviewer",
+      "action": "Manav9547/company-brain",
+      "outcome": "verified",
+      "ms": 0,
+      "detail": "{\"number\":1,\"base\":\"6a67c1a0d3eff8db6851b97d90d6c12f3d15930a\",\"observed\":\"2026-12-21T10:43:05.344Z\",\"currentBase\":true,\"commit\":\"1cef42c8e82aacd3ee2094988338b90120d6a295\",\"analysis\":\"2026-12-20T09:26:29+0000\",\"gate\":\"OK\",\"newIssues\":0,\"ci\":\"none\",\"status\":\"verified\"}",
+      "digest": ""
+    },
+    {
+      "seq": 651,
+      "utc": "2026-12-21T10:43:09.327Z",
+      "role": "Inspector",
+      "action": "Manav9547/GlobalLaunchAI",
+      "outcome": "retested",
+      "ms": 0,
+      "detail": "{\"before\":{\"tests\":8,\"failed\":[\"negative\",\"negative-inverted\"]},\"after\":{\"tests\":8,\"failed\":[]}}",
+      "digest": "9b684b524019d3a86a85d33d668b52a9cf7b3e9b"
+    },
+    {
+      "seq": 652,
+      "utc": "2026-12-21T10:43:10.192Z",
+      "role": "Reviewer",
+      "action": "Manav9547/nightops",
+      "outcome": "verified",
+      "ms": 0,
+      "detail": "{\"number\":14,\"base\":\"b4b138dfc00da2c9838fef9feded24e34264fb24\",\"observed\":\"2026-12-21T10:43:05.539Z\",\"currentBase\":false,\"commit\":\"4df41a5504dfd9461d5eeb99d53095f5fb491711\",\"analysis\":\"2026-12-19T14:21:30+0000\",\"gate\":\"OK\",\"newIssues\":0,\"ci\":\"success\",\"status\":\"verified\"}",
+      "digest": ""
+    }
+  ]
+}

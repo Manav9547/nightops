@@ -4,6 +4,8 @@ import { resolveExecutable } from "../src/executable.ts";
 import { execFileSync } from "node:child_process";
 import { checkDraft } from "./draft-evidence.ts";
 import { checkExternal } from "./external-evidence.ts";
+import { verifyContracts } from "./public-contracts.ts";
+import { reliable } from "../src/reliable.ts";
 import { verifyShift } from "./shift-proof.ts";
 import { checkNight } from "./night-evidence.ts";
 import { audit } from "../src/audit.ts";
@@ -11,7 +13,8 @@ import { loadConfig } from "../src/config.ts";
 import { observe } from "../src/observe.ts";
 
 // Prove an unauthenticated judge can inspect these results.
-async function publicJson(url: string) {
+const publicJson = reliable(fetchPublic);
+async function fetchPublic(url: string) {
   const response = await fetch(url, { redirect: "error", signal: AbortSignal.timeout(15000) });
   if (!response.ok) throw Error(`${url} returned HTTP ${response.status}`);
   return response.json() as Promise<unknown>;
@@ -94,7 +97,11 @@ problems.push(
   ),
 );
 problems.push(...(await verifyShift(publicJson)));
+await verifyContracts(publicJson);
 const assets = {
+  "night-07.jsonl": "runs/night-07/events.jsonl",
+  "night-07.json": "runs/night-07/handover.json",
+  "followup.json": "runs/night-07-followup/handover.json",
   "index.html": "docs/index.html",
   "watch.html": "runs/night-04/index.html",
   "repair.html": "runs/night-02/index.html",
