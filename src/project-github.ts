@@ -1,3 +1,4 @@
+import { allows, type Adapter } from "./capability.ts";
 import { execFile } from "node:child_process";
 import { execFileSync } from "node:child_process";
 import { blobText, githubBase, object, tree, type Profile, type Reader } from "./catalog.ts";
@@ -107,8 +108,17 @@ export function scope(profile: Profile) {
     throw Error("Draft access is disabled for this repository");
   return repo;
 }
-export async function writer(profile: Profile, path: string, title: string, body: string) {
-  const repo = scope(profile);
+export async function writer(
+  profile: Profile,
+  path: string,
+  title: string,
+  body: string,
+  spec?: Adapter,
+  stillAllowed?: () => boolean,
+) {
+  if (spec && (!allows(profile, spec) || spec.path !== path || !stillAllowed?.()))
+    throw Error("Invalid draft capability");
+  const repo = spec ? repository(profile.repo) : scope(profile);
   const base = "repos/" + repo;
   const info = object(await api(base));
   const user = object(await api("user"));
@@ -124,6 +134,8 @@ export async function writer(profile: Profile, path: string, title: string, body
     throw Error("Drafts require an owned public repository with admin access");
   return projectClient(
     (route, data, optional) => {
+      if (data && spec && (!stillAllowed?.() || !allows(profile, spec)))
+        throw Error("Draft authorization expired");
       if (data && !["/git/trees", "/git/commits", "/git/refs", "/pulls"].includes(route))
         throw Error("Write route denied");
       return api(base + route, data, optional);

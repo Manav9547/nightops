@@ -1,3 +1,4 @@
+import { adapter } from "./capability.ts";
 import { z } from "zod";
 import { githubBase, projectKey, type Profile, type Reader, type Issue } from "./catalog.ts";
 import { repository, safePath } from "./discovery.ts";
@@ -12,7 +13,8 @@ const target = z.strictObject({
   key: z.string().refine((s) => projectKey(s) === s && !s.startsWith("local:")),
   branch: z.string().refine((s) => safePath(s) && !s.startsWith("-")),
   root: z.string().refine((s) => !s || safePath(s)),
-  mode: z.enum(["monitor", "draft", "transport"]),
+  mode: z.enum(["monitor", "draft", "transport", "contract"]),
+  adapter: adapter.optional(),
   prior: z
     .array(z.strictObject({ number: z.number().int().positive(), commit: sha, base: sha, ref }))
     .max(5),
@@ -22,7 +24,14 @@ export function readFleet(input: unknown) {
   const rows = z.array(target).min(2).max(8).parse(input);
   if (new Set(rows.map((t) => t.repo.toLowerCase())).size !== rows.length)
     throw Error("Duplicate repository");
+  if (rows.some((t) => t.adapter) && rows.some((t) => t.mode === "draft"))
+    throw Error("Do not combine draft policies");
   for (const t of rows) {
+    if (
+      (t.mode === "contract") !== Boolean(t.adapter) ||
+      (t.adapter && (t.root || t.branch !== "main"))
+    )
+      throw Error("Invalid contract mode");
     if (
       t.mode === "transport" &&
       (t.repo !== "Manav9547/nightops" ||

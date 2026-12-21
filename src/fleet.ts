@@ -1,3 +1,4 @@
+import { confirmContract, contractState, retest, supervise } from "./contract-supervisor.ts";
 import { renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type Profile } from "./catalog.ts";
@@ -42,6 +43,7 @@ export function handover(db: Ledger, targets: Target[]) {
       repair: result
         ? {
             issue: result.issue,
+            failures: result.failures,
             draft: result.draft,
             ref: result.ref,
             tests: result.tests,
@@ -76,7 +78,8 @@ function record(db: Ledger, t: Target, p: Profile, slot: number, ms: number) {
     gate: p.gate,
     analysis: p.analysis,
     findings: p.analysis ? p.total : null,
-    eligible: candidates(p, t.root).length,
+    eligible: t.adapter ? null : candidates(p, t.root).length,
+    policy: t.adapter ? contractState(t, p, !!db.read("published:" + p.repo)) : undefined,
     execution: p.execution,
   };
   const payload = JSON.stringify(row);
@@ -135,18 +138,30 @@ export async function runFleet(db: Ledger, targets: Target[], stopping: () => bo
     );
   }
   const beforeDeadline = () => withinFleetDeadline(db.meta.started, stopping());
+  let serial = Promise.resolve();
+  function serialized(work: () => Promise<void>) {
+    const job = serial.then(work);
+    serial = job.catch(() => undefined);
+    return job;
+  }
   function maintain(t: Target, p: Profile, slot: number) {
     const { repo } = t;
     const result = db.read<Published>("published:" + repo);
     if (slot % 12 === 0 && t.mode === "transport")
       queue("replay:" + repo, repo, () => replay(db, t, p));
+    if (t.adapter && !result && contractState(t, p, false) === "enabled")
+      queue("repair:" + repo, repo, () => serialized(() => supervise(db, t, p, beforeDeadline)));
+    if (t.adapter && result && (slot % 12 === 0 || slot === 95))
+      queue("retest:" + repo, repo, () => retest(db, t, p, result));
     if (!result && approved(t, p) && beforeDeadline())
       queue("repair:" + repo, repo, () => attempt(db, t, p, beforeDeadline));
     if (result && !db.read("confirmed:" + repo))
-      queue("verify:" + repo, repo, () => confirmRemoval(db, result));
+      queue("verify:" + repo, repo, () =>
+        t.adapter ? serialized(() => confirmContract(db, result)) : confirmRemoval(db, result),
+      );
     for (const draft of watched(t, result)) {
       const last = db.read<{ status: string }>("pr:" + repo + ":" + draft.number);
-      if (slot % 6 === 0 || slot === 95 || !last || last.status !== "verified")
+      if (slot % 6 === 0 || slot === 95 || !last || (!t.adapter && last.status !== "verified"))
         queue("review:" + repo + ":" + draft.number, repo, () => checkDraft(db, draft, p.sha));
     }
   }
