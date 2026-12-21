@@ -9,7 +9,11 @@ import { prefix, snapshot } from "./project-github.ts";
 import { typedSort } from "./sonar-policy.ts";
 import { candidates, type RepairResult } from "./targets.ts";
 
-export type Published = RepairResult & { draft: { number: number; commit: string }; ref: string };
+export type Published = RepairResult & {
+  failures?: string[];
+  draft: { number: number; commit: string };
+  ref: string;
+};
 
 export async function attempt(db: Ledger, t: Target, p: Profile, canPublish: () => boolean) {
   const { repo, root } = t;
