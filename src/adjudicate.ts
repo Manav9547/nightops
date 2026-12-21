@@ -1,5 +1,5 @@
 import type { AgentWorkflowCheckpoint, ModelProvider } from "@future-agi/omega-core";
-import { decide, type Ticket } from "./decisions.ts";
+import { boundedPlannerResponse, decide, type Ticket } from "./decisions.ts";
 import { hash, type Ledger } from "./ledger.ts";
 import { ask } from "./worker.ts";
 
@@ -42,20 +42,39 @@ export async function adjudicate(
       const cache = "prompt:" + hash(prompt);
       let content = db.read<string>(cache);
       if (!content) {
-        const calls = db.read<number>("decisionCalls") ?? 0;
-        if (calls >= 4) throw Error("Decision budget reached");
-        db.save("decisionCalls", calls + 1);
-        const start = performance.now();
-        content = await generate(prompt);
+        const correctionKey = cache + ":correction";
+        if (db.read<boolean>(correctionKey)) throw Error("Planner correction already attempted");
+        const invoke = async (input: string) => {
+          const calls = db.read<number>("decisionCalls") ?? 0;
+          if (calls >= 4) throw Error("Decision budget reached");
+          db.save("decisionCalls", calls + 1);
+          const start = performance.now();
+          const answer = await generate(input);
+          db.event(
+            "Tirion",
+            "decision",
+            "received",
+            hash(input),
+            performance.now() - start,
+            hash(answer),
+          );
+          return answer;
+        };
+        content = await invoke(prompt);
+        if (
+          request.messages.some(
+            (message) =>
+              message.role === "system" &&
+              typeof message.content === "string" &&
+              message.content.includes("Rank the supplied 1..10"),
+          )
+        ) {
+          content = await boundedPlannerResponse(content, tickets, async (correction) => {
+            db.save(correctionKey, true);
+            return invoke(correction);
+          });
+        }
         db.save(cache, content);
-        db.event(
-          "Tirion",
-          "decision",
-          "received",
-          hash(prompt),
-          performance.now() - start,
-          hash(content),
-        );
       }
       return { content };
     },

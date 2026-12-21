@@ -102,7 +102,8 @@ for (const answer of [
   proposal("missing"),
   JSON.stringify({ id: "a", plan: "" }),
   JSON.stringify({ id: "a", plan, extra: true }),
-  JSON.stringify({ id: "a", plan: "x".repeat(301) }),
+  JSON.stringify({ id: "a", plan: "x".repeat(308), extra: true }),
+  JSON.stringify({ id: 12, plan: "x".repeat(308) }),
 ]) {
   test(`guard rejects malformed planner answer ${answer.slice(0, 35)}`, async () => {
     const provider = new FakeProvider([answer, review()]);
@@ -125,6 +126,69 @@ for (const answer of [
     await assert.rejects(decide(tickets, new FakeProvider([proposal(), answer]), persist));
   });
 }
+
+const oversized = (id: string | null = "a") => JSON.stringify({ id, plan: "x".repeat(308) });
+
+test("308-character planner response is corrected before exact guard/skeptic handoff", async () => {
+  const provider = new FakeProvider([oversized(), proposal(), review()]);
+  const result = await decide(tickets, provider, persist);
+  assert.equal(result.plan, plan);
+  assert.deepEqual(result.selected, tickets[0]);
+  assert.equal(provider.requests.length, 3);
+  const correction = JSON.stringify(provider.requests[1]?.messages);
+  assert.doesNotMatch(correction, /x{308}/);
+  assert.match(correction, /original plan is intentionally omitted/);
+  assert.match(JSON.stringify(provider.requests[2]?.messages), /Run independent offline tests/);
+});
+
+for (const [name, corrected] of [
+  ["swapped id", proposal("b")],
+  ["still overlong", oversized()],
+  ["extra field", JSON.stringify({ id: "a", plan, extra: true })],
+  ["empty plan", JSON.stringify({ id: "a", plan: "" })],
+  ["invalid JSON", "not json"],
+] as const) {
+  test(`planner correction fails closed for ${name} without another retry`, async () => {
+    const provider = new FakeProvider([oversized(), corrected]);
+    await assert.rejects(decide(tickets, provider, persist));
+    assert.equal(provider.requests.length, 2);
+  });
+}
+
+test("oversized deferral retains null and cannot be upgraded during correction", async () => {
+  const provider = new FakeProvider([oversized(null), proposal(null), review(null)]);
+  assert.equal((await decide(tickets, provider, persist)).selected, null);
+  const swapped = new FakeProvider([oversized(null), proposal()]);
+  await assert.rejects(decide(tickets, swapped, persist));
+  assert.equal(swapped.requests.length, 2);
+});
+
+test("oversized unknown or normalized identity is never corrected", async () => {
+  for (const id of ["missing", " a "]) {
+    const provider = new FakeProvider([oversized(id)]);
+    await assert.rejects(decide(tickets, provider, persist));
+    assert.equal(provider.requests.length, 1);
+  }
+});
+
+test("corrected planner checkpoint resumes without correction and preserves a veto", async () => {
+  let checkpoint: AgentWorkflowCheckpoint | undefined;
+  const first = new FakeProvider([oversized(), proposal()]);
+  await assert.rejects(
+    decide(tickets, first, async (_id, cp) => {
+      if (cp.phase === "after_superstep" && cp.completedNodeIds.includes("Planner")) {
+        checkpoint = JSON.parse(JSON.stringify(cp));
+        assert.doesNotMatch(JSON.stringify(cp), /x{308}/);
+        throw Error("restart boundary");
+      }
+    }),
+  );
+  assert.ok(checkpoint);
+  assert.equal(first.requests.length, 2);
+  const resumed = new FakeProvider([review("a", false)]);
+  assert.equal((await decide(tickets, resumed, persist, checkpoint)).selected, null);
+  assert.equal(resumed.requests.length, 1);
+});
 
 test("serialized planner checkpoint resumes without repeating planner and binds input identity", async () => {
   let checkpoint: AgentWorkflowCheckpoint | undefined;
@@ -200,6 +264,71 @@ test("candidate bounds and duplicate identities are rejected before model calls"
   );
   assert.equal(provider.requests.length, 0);
 });
+
+test("durable corrected veto survives ledger restart within the unchanged call budget", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "decide-correction-"));
+  const metadata = {
+    id: "correction",
+    mode: "lab" as const,
+    started: new Date().toISOString(),
+    revision: "test",
+    configHash: "test",
+  };
+  let db = new Ledger(dir, metadata);
+  const prompts: string[] = [];
+  const answers = [oversized(), proposal(), review("a", false)];
+  const fake = async (prompt: string) => {
+    prompts.push(prompt);
+    const answer = answers.shift();
+    assert.notEqual(answer, undefined);
+    return answer as string;
+  };
+  try {
+    assert.equal((await adjudicate(db, tickets, fake)).selected, null);
+    assert.equal(db.read<number>("decisionCalls"), 3);
+    assert.doesNotMatch(prompts[1] ?? "", /x{308}/);
+    db.close();
+    db = new Ledger(dir, metadata);
+    assert.equal((await adjudicate(db, tickets, fake)).selected, null);
+    assert.equal(prompts.length, 3);
+    assert.equal(db.read<number>("decisionCalls"), 3);
+  } finally {
+    db.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+for (const exhausted of [false, true]) {
+  test(`failed correction is not retried after restart (budget exhausted: ${exhausted})`, async () => {
+    const dir = mkdtempSync(join(tmpdir(), "decide-failed-correction-"));
+    const metadata = {
+      id: "failed-correction",
+      mode: "lab" as const,
+      started: new Date().toISOString(),
+      revision: "test",
+      configHash: "test",
+    };
+    let db = new Ledger(dir, metadata);
+    let calls = 0;
+    const fake = async () => {
+      calls++;
+      return oversized();
+    };
+    try {
+      if (exhausted) db.save("decisionCalls", 3);
+      await assert.rejects(adjudicate(db, tickets, fake));
+      assert.equal(calls, exhausted ? 1 : 2);
+      assert.equal(db.read<number>("decisionCalls"), exhausted ? 4 : 2);
+      db.close();
+      db = new Ledger(dir, metadata);
+      await assert.rejects(adjudicate(db, tickets, fake));
+      assert.equal(calls, exhausted ? 1 : 2);
+    } finally {
+      db.close();
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+}
 
 test("Tirion receives each Omega instruction once, reuses durable answer and veto", async () => {
   const dir = mkdtempSync(join(tmpdir(), "decide-"));
