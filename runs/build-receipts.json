@@ -1,0 +1,232 @@
+[
+  {
+    "phase": "28",
+    "parent": "b3b71b75d429182f36b9ffdb5ddb468c10aacf03",
+    "session": "sess_32bcb57be3a97520",
+    "provider": "openai_codex",
+    "model": "gpt-6.1-sol",
+    "steps": 5,
+    "tools": {
+      "calls": 4,
+      "successes": 4,
+      "errors": 0,
+      "denials": 0
+    },
+    "outputSHA256": "7308a13020bbf2fdbae79bd9e7b9c699f94294a3123de330eb102c6a81ae7899",
+    "finished": "2026-12-21T02:25:16.9253605Z",
+    "prompt": "NightOps. You are the primary builder for this phase. Use file read and editing tools only in the named files. No commands, agents, network, credentials, git, dependencies or unrelated edits. Implement reliable idempotent GET retries in new src/reliable.ts, src/project-github.ts and src/external.ts and tests/reliable.test.ts. Export reliable(read:Reader,onRetry?:(origin:string,attempt:number)=>void):Reader, read catalog.ts (src/catalog.ts) for types. Retry transient network fetch failures, TimeoutError, 408/429 and 5xx only, at most 3 total attempts with bounded jittered backoff and injected sleep for tests. Never log URLs or headers or underlying error details. Change api in project-github to expose sanitized status/transport errors to GET retries, never retry POST. Wrap projectRead once in external.ts, avoid nested retries. In src/fleet.ts use reliable(authenticatedRead(readProject),...) with retry audit via db.event for inspect only and remove the 30 minute cutoff, make repairs and post-publication checks possible all 96 slots retaining stopping and actual 8h deadline, avoid uncontrolled retries. Expose testable function for deadline, test in tests/reliable.test.ts. Do not change permissions. Use strict Node 24 TypeScript with .ts imports and node:test tests. Summarize changes briefly.",
+    "tool": "Tirion 0.5.0.983",
+    "pr": 29,
+    "outcome": "completed",
+    "approvalBypass": false,
+    "summary": "Implemented bounded three-attempt GET retries, sanitized GitHub failures, injected test timing, and inspect-only retry auditing without nested retries. POST remains unretried.\n\nRemoved early fleet cutoffs while retaining stopping and the eight-hour deadline. Added retry and deadline tests.\n\nTests were not run, per your no-commands instruction.",
+    "merged": "0c9856add7b4a1a47f20e02f7c50386d5a497b71",
+    "files": [
+      {
+        "path": "src/external.ts",
+        "beforeReview": "854289577699b8afb3556d514fe8d0fd90e45fe2",
+        "afterReview": "854289577699b8afb3556d514fe8d0fd90e45fe2"
+      },
+      {
+        "path": "src/fleet.ts",
+        "beforeReview": "4a51980bdeba0fc44f9d8cf772d6ab0305534aff",
+        "afterReview": "4a51980bdeba0fc44f9d8cf772d6ab0305534aff"
+      },
+      {
+        "path": "src/project-github.ts",
+        "beforeReview": "5fcfee98bd03caef9ffe55f7812f691ea8fd1f57",
+        "afterReview": "1fc8b4ab56f30dca033be5c69a1749b19df04203"
+      },
+      {
+        "path": "src/reliable.ts",
+        "beforeReview": "ddc436773c5ddc5d5f1ac6c6ae1621ced8be8e8a",
+        "afterReview": "03ae1c5b8cc355a8b7f0f76db0dcb9e61e54f699"
+      },
+      {
+        "path": "tests/reliable.test.ts",
+        "beforeReview": "541db1acc1e9eebed977263169306b556c175fe1",
+        "afterReview": "0f2ad3768c1c55a8723eb97ede086d28b56b4690"
+      }
+    ]
+  },
+  {
+    "phase": "29",
+    "parent": "0c9856add7b4a1a47f20e02f7c50386d5a497b71",
+    "session": "sess_1ad746ba0dfccc04",
+    "provider": "openai_codex",
+    "model": "gpt-6.1-sol",
+    "steps": 5,
+    "tools": {
+      "calls": 4,
+      "successes": 4,
+      "errors": 0,
+      "denials": 0
+    },
+    "outputSHA256": "cc9927d06ef8753afd6cfcf0f0c323472ee5ef077a650a4b3fc3a0a0588d4867",
+    "finished": "2026-12-21T02:30:28.6680568Z",
+    "prompt": "NightOps. You are the primary builder for this phase. Use file read and editing tools only in the named files. No commands, agents, network, credentials, git, dependencies or unrelated edits. Implement a new independent Python regression harness in lab/contracts.py, src/contracts.ts, tests/contracts.test.ts only (read src/executable.ts if needed). Contract IDs 'score','suffix','redundant'. TS export type Contract, contractIds, and probe(id:Contract, source:string):Promise<{tests:number;failed:string[]}>. Call docker run --rm -i --pull=never --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges --user=65534:65534 --pids-limit=32 --memory=128m --cpus=1 python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 python -I -B -c <trusted script> <id> with source via stdin only, no env credentials or mounts, timeout, limited buffer, sanitize errors, validate result shape & known failure labels. Script must ast.parse and compile full untrusted source in container then isolate selected defs via AST to avoid imports/side effects (never run on host). score: run actual safe_norm(val,max_val=100,invert=False) function, verify negatives incl inverted bounded to 0 and 1, positive fractional and saturated, null returns 0 either way. suffix: run actual module top-level SUFFIXES_TO_STRIP list assignment + sort call, dataclass NormalizedName + normalize_business_name(raw) with re, dataclass, deterministic stub jellyfish.soundex and jellyfish.metaphone (not under test). Check .suffix_stripped preserves Zinc, Syncorp, Distinct Inc, 'Zinc, Inc.', Acme Private Limited (real suffixes stripped incl Inc in Distinct Inc but not Inc inside Zinc), spaces, empty. redundant: extract ONLY main's shown assignment via AST in check_environment, exercise with redacted and public values and both membership outcomes to ensure identity (original is shown = value if name not in SECRET_VARS else value). No embedded fixes. Use Zod if needed. Add Node tests for response validation without requiring Docker in CI. No parameter properties (erasableSyntaxOnly). Use strict Node 24 TypeScript with .ts imports and node:test tests. Summarize changes briefly.",
+    "tool": "Tirion 0.5.0.983",
+    "pr": 30,
+    "outcome": "completed",
+    "approvalBypass": false,
+    "summary": "Implemented the three named files:\n- Isolated Python AST regression probes for all three contracts.\n- Constrained Docker execution with timeout, buffer limits, sanitized errors, and strict response validation.\n- Docker-free Node validation tests.\n\nAssumed suffix-stripped names are lowercase. Tests were not run, per your no-commands restriction.",
+    "merged": "27829ff443cdcf180a114f7ac5daa6e2b20dc918",
+    "files": [
+      {
+        "path": "lab/contracts.py",
+        "beforeReview": "0c9f0bf794bbfc3768128a04ffd75460a0da623a",
+        "afterReview": "72b21f212062bb3ff2e2a66cb7210a5ac41ab534"
+      },
+      {
+        "path": "src/contracts.ts",
+        "beforeReview": "fb73555fcc01a911d02ad1956e17eb5d7622533c",
+        "afterReview": "59207f2ac3b5775a7e501ff731a320db7dabec37"
+      },
+      {
+        "path": "tests/contracts.test.ts",
+        "beforeReview": "48a400269e3ffb466e537ca2ffec7c2d5008dadb",
+        "afterReview": "e07593744cfcda2d942cb2b73e116ea8a348478d"
+      }
+    ]
+  },
+  {
+    "phase": "30",
+    "parent": "27829ff443cdcf180a114f7ac5daa6e2b20dc918",
+    "session": "sess_def304138f28b0a3",
+    "provider": "openai_codex",
+    "model": "gpt-6.1-sol",
+    "steps": 4,
+    "tools": {
+      "calls": 3,
+      "successes": 3,
+      "errors": 0,
+      "denials": 0
+    },
+    "outputSHA256": "fd77e989282f8653f9d7ab04335df27b547cb3916286b128d5b17dbd56d58365",
+    "finished": "2026-12-21T02:35:16.7378875Z",
+    "prompt": "NightOps. You are the primary builder for this phase. Use file read and editing tools only in the named files. No commands, agents, network, credentials, git, dependencies or unrelated edits. Implement real durable Python repair workflow using existing Omega and Tirion, in NEW src/contract-flow.ts ONLY. Read src/contract-policy.ts, src/contracts.ts, src/adjudicate.ts, src/team.ts, src/ledger.ts, src/shift.ts (adviser), src/targets.ts, src/external.ts (patchFor) and src/worker.ts (ask) as needed, do not edit them. Export async function contractFlow(db:Ledger,ctx:{profile:Profile;path:string;id:Contract;source:string;baseline:Checks;ticket:Ticket;checkpoint:()=>Promise<void>}) returning Promise<RepairResult & {failures:string[]}>. One dedicated db per authorized pinned incident. Caller has checked matching target repo/sha and operator approval, supported line, duplicates, local scan completeness & local S3923 matching cloud if redundant and loaded baseline and source. Use locate and boundedEdit. Before adjudication probe twice require exact expected baseline failures from contractInfo(id).failures, persisted. Check decision before accepting cached verified; call adjudicate(db,[ticket],undefined,{repo:profile.repo,sha:profile.sha,cloud:profile.analysis,local:baseline.analysis,contract:true}) (I'll add contract?:boolean and accurate text in adjudicate myself), cache, save plan, respect veto. Use runTeam with adviser(db,true), save checkpoints with db, resume last nonfailed checkpoint. Engineer uses ask to obtain JSON {\"line\":\"...\"} one exact Python line with indentation. Include only original line, plan, review, goal, guideline standard PEP8 spacing e.g. space around binary operators but unary minus attached, suffix must use endswith followed by and, group alternatives with or; no other source/context. Bounded two attempts total persisted, validate via boundedEdit. No hardcoded fallback. Inspector run probe twice with zero failures and same count then await localScan(\"nightops_candidate_\"+revision,\"\",revision,{[path]:after},\"python\") revision=hash(after).slice(0,40); require complete gate OK and verifiedScan(ticket,baseline.findings,scan.findings), save checks; log short JSON fact events for baseline, engineer digest and checks; no untrusted output. Record exact digest for candidate and persist. Reporter returns checks. After flow success require candidate and checks with matching digest, recompute boundedEdit from saved line for restored results, execution, save verified result, call await ctx.checkpoint() only ONCE immediately after saving verified (caller handles fault injection). On resume reuse verified WITHOUT replay, verify digest and context, db.event. Never publish yourself. Use import type, exactOptionalPropertyTypes, no TS parameter properties. Limit complexity via small functions. Don't use console or log source. Use strict Node 24 TypeScript with .ts imports and node:test tests. Summarize changes briefly.",
+    "tool": "Tirion 0.5.0.983",
+    "pr": 31,
+    "outcome": "completed",
+    "approvalBypass": false,
+    "summary": "Added `src/contract-flow.ts` with durable adjudication, bounded two-attempt engineering, resumable Omega checkpoints, repeated probes, candidate rescanning, and digest-verified result reuse. No publication.\n\nChecks were not run: your instructions prohibit commands. No other files changed.",
+    "merged": "75b414d0a88df72b3b176c1248a3a2329bed20d0",
+    "files": [
+      {
+        "path": "src/contract-flow.ts",
+        "beforeReview": "58ecfefb721aa965cfdbde2d8f65c818786ff5c8",
+        "afterReview": "cef4e1ce7f2ffcb85b760b271a290fbae170fb6e"
+      }
+    ]
+  },
+  {
+    "phase": "32",
+    "parent": "5045c1af98e1f6b1a2de651acaeff47a28263d8b",
+    "session": "sess_6aca35eb8ca59b70",
+    "provider": "openai_codex",
+    "model": "gpt-6.1-sol",
+    "steps": 5,
+    "tools": {
+      "calls": 4,
+      "successes": 4,
+      "errors": 0,
+      "denials": 0
+    },
+    "outputSHA256": "83da95c18f62bb937d6dfd0a0863397d45814d1a1fb89f7f629dcb3aaf1de474",
+    "finished": "2026-12-21T03:06:34.8290634Z",
+    "prompt": "NightOps. You are the primary builder for this phase. Use file read and editing tools only in the named files. No commands, agents, network, credentials, git, dependencies or unrelated edits. Fix the observed 308-character plan issue in src/adjudicate.ts, src/decisions.ts, tests/decisions.test.ts ONLY. Add one bounded planner correction BEFORE persisting an oversized response in cache/Omega. Only allow correction when the only validation failure is plan over 300 characters, no other shape error, valid original ticket ID including null. Retain original ID exactly, never permit a deferral to be upgraded or retry a veto. Corrected response must still pass original strict schema incl length <=300. No truncation. Never change 4 call budget. Log only digests of malformed plan and correction prompt, no plan text in receipts. Never pass original plan text back as instructions. Preserve existing idempotence, fail closed and maintain exact handoffs. Add tests including 308, swapped id, deferral, still overlong, restart, veto. No changes to any running worker, evidence or limits. No parameter properties. Use strict Node 24 TypeScript with .ts imports and node:test tests. Summarize changes briefly.",
+    "tool": "Tirion 0.5.0.983",
+    "pr": 33,
+    "outcome": "completed",
+    "approvalBypass": false,
+    "summary": "Updated only the three named files.\n\n- Added one bounded correction for otherwise-valid oversized plans, preserving the exact ID, including null.\n- Strictly revalidates corrections; no truncation, veto retry, or budget increase.\n- Keeps malformed plan text out of correction prompts and receipts; prevents correction retries after restart.\n- Added 308-character, identity-swap, deferral, overlong, restart, veto, and budget tests.\n\nTests were not run because commands were prohibited.",
+    "merged": "300a075dfdc39ff9f96f31797800a61ed171820a",
+    "files": [
+      {
+        "path": "src/adjudicate.ts",
+        "beforeReview": "55b9193754d799f248b48179b1f4faa943f54e1c",
+        "afterReview": "4eb9c1215bd2d9df1a41a2d9c1d589291dbaa5a2"
+      },
+      {
+        "path": "src/decisions.ts",
+        "beforeReview": "19ed00eb2d0231918daa43f563d794a48b01bf26",
+        "afterReview": "63e885aba7fd1d2fc1a849fa7d4d8e02489ffe88"
+      },
+      {
+        "path": "tests/decisions.test.ts",
+        "beforeReview": "ad8bd5de600243438dabc3038fd786a627e2ee9a",
+        "afterReview": "9842a4e679264414ad287c5ef73efb1a3b69e8a9"
+      }
+    ]
+  },
+  {
+    "phase": "33",
+    "parent": "300a075dfdc39ff9f96f31797800a61ed171820a",
+    "session": "sess_aa9c77ba0721687d",
+    "provider": "openai_codex",
+    "model": "gpt-6.1-sol",
+    "steps": 5,
+    "tools": {
+      "calls": 4,
+      "successes": 4,
+      "errors": 0,
+      "denials": 0
+    },
+    "outputSHA256": "bda683b68b3e155da5528cfdb451e3b046dd7adbcd1588bb0597b9f81c423be0",
+    "finished": "2026-12-21T10:54:00.8727848Z",
+    "prompt": "NightOps. You are the primary builder for this phase. Use file read and editing tools only in the named files. No commands, agents, network, credentials, git, dependencies or unrelated edits. Write the offline independent night-07 auditor in NEW lab/seventh.ts and tests/seventh.test.ts only. Read src/ledger.ts, src/fleet.ts, fleet-contracts.json and runs/night-07/handover.json for types. Do not read huge jsonl. Export checkSeventh(report:unknown,events:unknown[]):string[] (catch malformed data, empty if succeeds) and seventhArchive():string[] reading runs/night-07/handover.json and events.jsonl. Validate actual run id, pinned revision, five exact repo names, 1 boot, both elapsed and monotonic >=28800000 ms, 0 missed and failures, complete and uninterrupted. report.receipts count, strict increasing contiguous seq, valid ordered utc, each poll digest=sha256(detail), exact 96 slots per repo (utc from start+slot*300000 to next slot), unique execution, poll detail fields slot,sha,execution,policy (\"enabled\" then \"reserved\" for contract repos, Company Brain remains \"enabled\"), action=repo. Require 2 draft events matching handover commits, 2 matching confirmed scans by hash, two original failure labels per repair, 4 blocked Company Brain events, 8 retested outcomes per new draft with JSON {before:{tests,failed},after:{tests,failed}}. GlobalLaunchAI only require one candidate.completed one checks.completed, 2 ordered terminated by Supervisor with detail JSON {pid,stage:\"verified\" then \"published\",code:null,signal:\"SIGKILL\"} and digest = file digest then commit, two resume.completed detail JSON {digest,execution} stable, single reconciled digest=commit then draft once. Require no unsupported evidence. Only read production archive in seventhArchive; tests must use synthetic fixtures or skip reading archive when absent in isolated docker (do NOT skip tests). Add mutation tests. No changes elsewhere. Keep concise and no new dependencies. Use strict Node 24 TypeScript with .ts imports and node:test tests. Summarize changes briefly.",
+    "tool": "Tirion 0.5.0.983",
+    "pr": 34,
+    "outcome": "completed",
+    "approvalBypass": false,
+    "summary": "Created `lab/seventh.ts` with offline auditing and archive loading, plus synthetic fixtures and mutation tests in `tests/seventh.test.ts`.\n\nNo other files changed. Tests were not run because commands were prohibited.",
+    "merged": "4bf0c38489a67830c7a35c884f878479f7e3f2c8",
+    "files": [
+      {
+        "path": "lab/seventh.ts",
+        "beforeReview": "ecc0a6696d8d2640c3232aedd8b7482f2affec99",
+        "afterReview": "3475fb78ca8eda7b297979813b13941521ccccdc"
+      },
+      {
+        "path": "tests/seventh.test.ts",
+        "beforeReview": "cbedbac0a33321c690aa06a446e0fb8b162f0d6d",
+        "afterReview": "df88333d8e2776ea8df8cd0201824b62169daecc"
+      }
+    ]
+  },
+  {
+    "phase": "34",
+    "parent": "4bf0c38489a67830c7a35c884f878479f7e3f2c8",
+    "session": "sess_9a9227805f0e3a57",
+    "provider": "openai_codex",
+    "model": "gpt-6.1-sol",
+    "steps": 8,
+    "tools": {
+      "calls": 7,
+      "successes": 7,
+      "errors": 0,
+      "denials": 0
+    },
+    "outputSHA256": "05ccf91517d59b264eb6e1c5241f83c09bdb08fb9a8339ea448b89cd7d7586e5",
+    "finished": "2026-12-21T11:01:09.0914025Z",
+    "prompt": "NightOps. You are the primary builder for this phase. Use file read and editing tools only in the named files. No commands, agents, network, credentials, git, dependencies or unrelated edits. Build a polished, interactive evidence panel in NEW web/src/repair-stories.tsx and web/src/repair-stories.css only. Read web/src/shift-report.tsx & CSS, runs/night-07/handover.json and runs/night-07-followup/handover.json. Export RepairStories (no props). I mount it inside .shift-report right after its header ONLY on archived night-07. Use Vite import.meta.glob<string> eager ?raw for handovers and runs/night-07/events.jsonl, no fetching, no other dependencies. shadcn tabs interaction using installed {Tabs} from radix-ui and lucide-react icons. Visually rich minimal full-width top band with distinct dossier tabs Score bounds / Company names / Config output (explicitly mark config as post-shift). For selected tab left side show outcome in plain English, real repository, failed counts before→after and test count from data, link to exact draft diff. Right side big typographic real counterexample using native SVG + CSS or styled text, e.g. negative score -1 of 100 inverted 1.01 → 1.00 (use -1), Zinc → z before vs zinc fixed, redacted output unchanged S3923 1→0. Show local Sonar scope one file and indicate only Company Brain followup has a remote Cloud pass. Below include an expandable crash evidence timeline using real events filtered action Manav9547/GlobalLaunchAI, outcomes terminated twice (detail JSON stage,pid,signal), resume.completed twice (digest,execution), reconciled, draft. Explain recovery drill, single model edit, no repeated PR. Link to raw receipt archive on GitHub. Existing dark midnight theme with fine rules, mint, amber & coral, soft grid, tight type hierarchy, keyboard accessible responsive narrow phones. Aim ~340px tall when collapsed. Avoid needless panels, hype, explanations of UI, duplicate titles, fake controls. No changes to main layout, no other files. Use strict Node 24 TypeScript with .ts imports and node:test tests. Summarize changes briefly.",
+    "tool": "Tirion 0.5.0.983",
+    "pr": 35,
+    "outcome": "completed",
+    "approvalBypass": false,
+    "summary": "Created both new files with dossier tabs, data-backed outcomes, counterexamples, draft links, and expandable crash receipts. Config is marked post-shift; layout remains untouched.\n\nChecks weren’t run, per your no-commands restriction.",
+    "merged": "23ab990087819ec5c92cc378c69b403f902a56c5",
+    "files": [
+      {
+        "path": "web/src/repair-stories.tsx",
+        "beforeReview": "731d74d2f7dc37a9e5ea145948ca5bb7ebd497fa",
+        "afterReview": "bede2a523fedf040bfad8e3cee55dde0dee35a63"
+      },
+      {
+        "path": "web/src/repair-stories.css",
+        "beforeReview": "39710ef73c579aafd9d0d02863739c02bf17b46e",
+        "afterReview": "f2077deb2ca192c5ff63cceb89dbc42a946f64ba"
+      }
+    ]
+  }
+]

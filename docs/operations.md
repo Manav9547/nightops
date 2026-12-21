@@ -28,6 +28,28 @@ The fixture seeds R01 between 09:00 and 10:00 UTC on 19 December 2026. Try `GET 
 
 ## Eight-hour multi-repository shift
 
+### Python regression checks and night-07
+
+The [December 21 worker](https://github.com/Manav9547/nightops/tree/5045c1af98e1f6b1a2de651acaeff47a28263d8b) used [fleet-contracts.json](../fleet-contracts.json). For the corresponding read-only replay, use Node 24.24.0, Git, authenticated GitHub CLI reads and Docker.
+
+```sh
+npm ci --ignore-scripts
+npm run verify:contracts
+docker pull python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
+node lab/verify-contracts.ts --replay
+```
+
+The first check audits timing, identities, recovery and repeated verification offline. The replay fetches both versions from GitHub, compares the published patches, runs the isolated Python checks and verifies the post-shift Cloud verdict. It makes no GitHub writes. Never execute the Python harness on the host.
+
+For a new shift follow the installation and Docker steps below, then run `node lab/fleet.ts my-shift --contracts` from a clean checkout. Leave `NIGHTOPS_PINS` unset to monitor. Only with authorization, supply a JSON array of at most three grant objects to that worker's environment. Each must specify `repo`, `branch` (main), `sha` (full current revision), `path` and `id` matching the reviewed adapter. Never combine the two draft modes. The local scanner and registered rules are required before any write. An existing branch or PR can block publication. The flag `recovery: true` deliberately kills the supervised repair subprocess at verification and publication boundaries during a real authorized job. Turn it off in your committed manifest for ordinary use.
+
+- The [Python policy](../src/contract-policy.ts) accepts only three reviewed source shapes. A matching line, expected baseline and permitted change are all mandatory. These are purpose-built regression checks. The public repository browser does not automatically repair arbitrary Python code.
+- Allow up to two model edit attempts per incident and four supervisor starts per target. A duplicate or a reviewer veto blocks work. The archive records a policy check per poll. Once a draft is reserved, later checks cannot grant a second incident.
+- The functional checks require the exact failure set twice before, then zero failures twice after. The cleanup needs agreement between local and Cloud scans and unchanged output. The synthetic inputs test behavior independently of the model. The runner checks only the selected code and compiles the source. It never starts the external application.
+- [Full shift receipts](../runs/night-07/) and [follow-up receipts](../runs/night-07-followup/) are separate. The follow-up used the corrected planner on a fresh checkout, a single Company Brain grant and the same pinned file. Its immediate report predates the [remote review](../runs/night-07-followup/cloud.json).
+
+### Original npm fleet
+
 The [recorded run](../runs/night-06/) used `npm run fleet -- night-06` at [8e23437](https://github.com/Manav9547/nightops/commit/8e23437fd7cd1da809d32970fa0ccc4070ce08d3). Use a fresh ID for a new shift. This command runs in the foreground and does not depend on a browser. Keep the host powered, online and awake. Use a dedicated worker checkout.
 
 1. Install the dependencies on Node 24.24.0. Sign in with `gh auth login` for GitHub reads. Configure Tirion and Docker as above. The NightOps transport replay requires a local verifier built from the worker revision.
@@ -42,7 +64,7 @@ npm run fleet -- my-night
 
 Open the dashboard in another terminal with `npm run dashboard`. Select **Morning report**. For separate checkouts set `NIGHTOPS_FLEET_CHECKOUT` to the absolute worker directory in the dashboard process. The endpoint reads the latest snapshot and poll receipts without taking the worker lease. Public Pages shows the archived report.
 
-The scheduler polls each repo every five minutes. It checks prior draft heads and gates every 30 minutes and replays the registered transport candidate hourly when the checkout matches the remote revision. Repair work is bounded to the first 30 minutes, two attempts and one reserved incident per approved repository. The verifier compares local and cloud findings, asks Omega's planner and skeptic, checks syntax, runs isolated tests and any supported build, and rescans before publication. It checks the published head again. Missing remote evidence remains unconfirmed. A new-issues gate alone does not establish that an existing issue was removed.
+The scheduler polls each repo every five minutes. It checks prior draft heads and gates every 30 minutes and replays the registered transport candidate hourly when the checkout matches the remote revision. The historical night-06 build limited repairs to the first 30 minutes. Current builds check eligibility throughout the eight hours, with up to two attempts and one reserved incident per approved repository. The verifier compares local and cloud findings, asks Omega's planner and skeptic, checks syntax, runs isolated tests and any supported build, and rescans before publication. It checks the published head again. Missing remote evidence remains unconfirmed. A new-issues gate alone does not establish that an existing issue was removed.
 
 Interrupt with Ctrl+C. Resume with the same ID, revision, configuration and approval variables. A second boot or missed slot prevents an uninterrupted claim. Failed requests have explicit failure receipts. They remain visible even after recovery. Per-run artifacts live under `.nightops/fleet/live/<id>/`. Keep SQLite files, model sessions and credentials private.
 
@@ -131,7 +153,7 @@ On macOS or Linux export the same variables from a private shell before launch. 
 
 ### Boundaries and recovery
 
-- Discovery looks for shallow manifests for JavaScript, TypeScript, Python, Go, Rust and Java. Framework identification is a hint. Repair currently supports JS and TS source under `src/`, a registry-only npm v3 lock and a recognized Vitest, Jest or Node test command. The package must fit within 200 files and 10 MB of supported text. Monorepo workspaces, linked files, custom installers, binaries and arbitrary shell commands can block verification.
+- Discovery looks for shallow manifests for JavaScript, TypeScript, Python, Go, Rust and Java. Framework identification is a hint. The interactive repair flow supports JS and TS source under `src/`, a registry-only npm v3 lock and a recognized Vitest, Jest or Node test command. The package must fit within 200 files and 10 MB of supported text. Monorepo workspaces, linked files, custom installers, binaries and arbitrary shell commands can block verification.
 - The first 100 matching issues are inspected. A local rescan needs complete results. The [16 rule families](../src/rule-book.ts) cover bounded string sorting, React props, numeric parsing and narrowly specified syntax changes. For projected strings the checker resolves package types before selection. A syntax check can still reject a candidate on a supported rule. Manual inspection is needed for unsupported forms, missing checks, partial results or failed verification.
 - The verifier sends a filtered lock and dependency manifest to a fresh Docker volume for `npm ci --ignore-scripts`. Two separate network-disabled containers run the selected tests and any supported build. They receive no host mounts or operator credentials. Repository tests are untrusted and may be incomplete. Run only projects you trust on a dedicated Docker host. Matching counts cannot prove all behavior.
 - A rerun against the same analysis and issue reuses saved artifacts from `.nightops/projects/`. A changed commit or stale analysis stops publication. There is no automatic merge. The repository watch switch observes only. Every external repair starts from an explicit action.
