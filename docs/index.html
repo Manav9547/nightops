@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>NightOps | Five repositories, eight hours</title>
+<title>NightOps | From Sonar finding to verified draft</title>
 <style>
 *{box-sizing:border-box}html{color-scheme:dark;scroll-behavior:smooth}
 body{margin:0;background:#091329;color:#eef4ff;font:17px/1.55 system-ui,sans-serif}
@@ -48,25 +48,29 @@ footer{padding-block:28px 52px;border-top:1px solid #31425f;font-size:14px;color
 <path fill="#172a4b" d="M0 251 154 283 296 260 385 278 540 230V400H0Z"/>
 <path fill="#091329" d="M0 295 200 323 307 286 474 322 540 278V420H0Z"/>
 </svg>
-<div class="tag">Night shift &nbsp; / &nbsp; 21 Dec 2026 &nbsp; / &nbsp; IST</div>
-<h1>Five repos.<br>Eight hours.</h1>
-<p>NightOps monitors your GitHub projects. Omega coordinates the investigation, Tirion proposes a fix and Docker checks it. You decide what merges.</p>
-<a class="btn" href="#demo">▶ &nbsp; Watch the 2m 33s demo</a> &nbsp; <a href="console/#morning">Explore the shift ↗</a>
+<div class="tag">Night 06 &nbsp; / &nbsp; Company Brain &nbsp; / &nbsp; 20–21 Dec 2026</div>
+<h1>One sort.<br>One-line fix.</h1>
+<p>SonarQube flagged a string sort. Omega coordinated the review, Tirion wrote the fix and SonarCloud passed the draft. You decide what merges.</p>
+<a class="btn" href="#demo">▶ &nbsp; Watch the 2m 58s demo</a> &nbsp; <a href="https://github.com/Manav9547/company-brain/pull/2/files">Review draft #2 ↗</a>
 </div>
 <div class="metrics">
 <div><strong>8h 00m</strong><span>Uninterrupted run</span></div>
-<div><strong>480 / 480</strong><span>Repository polls returned</span></div>
-<div><strong>2 + 1</strong><span>Shift drafts + follow-up</span></div>
-<div><strong><a href="https://sonarcloud.io/dashboard?id=Manav9547_nightops&amp;branch=main">Passed ↗</a></strong><span>Sonar gate on main</span></div>
+<div><strong>63 / 63</strong><span>Tests passed on each version</span></div>
+<div><strong>2 → 1</strong><span>Local Sonar findings</span></div>
+<div><strong><a href="https://sonarcloud.io/dashboard?id=Manav9547_company-brain&amp;pullRequest=2">Passed ↗</a></strong><span>SonarCloud gate on draft #2</span></div>
 </div>
+<section><article><div class="tag">Night 06 &nbsp; / &nbsp; Sonar + Tirion</div>
+<h2>Two sorts flagged. One already had a draft.</h2>
+<p>NightOps skipped the duplicate and checked that line 76 sorted strings. Tirion added <code>localeCompare</code>. Both versions passed the production build. A local rescan confirmed the selected finding was gone, and SonarCloud reported zero new issues on the published commit.</p>
+<div class="links"><a href="https://github.com/Manav9547/company-brain/pull/2/files">One-line diff ↗</a><a href="night-06.json">Shift handover ↗</a><a href="night-06.jsonl">302 raw receipts ↗</a></div></article></section>
 <section><article><div class="tag">Night 07 &nbsp; / &nbsp; 08:18–16:18 IST</div>
 <h2>How did “Zinc” become “z”?</h2>
-<p>A matcher stripped the letters “inc” from a company name. In another repository, a score capped at one reached 1.01. Four regression checks failed on the original code. All 15 passed on the two drafts. Each draft passed eight further rechecks.</p>
+<p>Sonar missed two behavior bugs. A matcher stripped “inc” from Zinc. A score capped at one reached 1.01. Before the shift, I wrote the contract tests and defined the allowed fixes with Tirion and Codex. Four checks failed on the original code. All 15 passed on the two drafts.</p>
 <div class="links"><a class="btn" href="console/#morning">Inspect the timeline →</a><a href="https://github.com/Manav9547/DALL-NEXUS/pull/1/files">Name correction ↗</a><a href="https://github.com/Manav9547/GlobalLaunchAI/pull/1/files">Scoring fix ↗</a></div></article></section>
 <section class="grid">
 <article><div class="tag">01 &nbsp; / &nbsp; Recovery drill</div><h2>Two stops, one draft</h2>
 <p>The supervisor killed a repair process after verification and again when GitHub accepted the draft. Both restarts restored the same edit. The publisher found the existing pull request.</p>
-<p>The scheduler stayed up for eight hours and ten seconds. All 96 five-minute slots returned for each repository.</p>
+<p>The scheduler stayed up for eight hours and ten seconds. All 480 polls returned across five repositories. Each functional draft passed eight further rechecks.</p>
 <a href="night-07.jsonl">652 raw receipts ↗</a> &nbsp; <a href="night-07.json">Handover ↗</a></article>
 <article><div class="tag">02 &nbsp; / &nbsp; After the shift</div><h2>A plan eight characters too long</h2>
 <p>Company Brain blocked a 308-character plan. A separate retry with a corrected planner removed a redundant branch and preserved all four output checks. SonarCloud passed the draft.</p>
@@ -74,25 +78,27 @@ footer{padding-block:28px 52px;border-top:1px solid #31425f;font-size:14px;color
 </section>
 <section id="demo">
 <div class="tag">03 &nbsp; / &nbsp; Demo</div><h2>From failure to verification</h2>
-<p>Follow the failed input through Omega and Tirion to the real GitHub draft. See the recovery drill and the separate post-shift repair. Includes synthetic narration and captions. <a href="https://github.com/Manav9547/nightops/blob/main/docs/transcript.md">Read transcript ↗</a></p>
+<p>Follow the Sonar finding through Tirion’s patch and the PR gate. Then see how custom tests caught Zinc and how the worker recovered after publication. Includes captions and synthetic narration using Kokoro’s af_heart voice. <a href="https://github.com/Manav9547/nightops/blob/main/docs/transcript.md">Read transcript ↗</a></p>
 <video controls playsinline preload="metadata" aria-label="NightOps demonstration with on-screen captions" src="NightOps.mp4"></video>
 <div class="chapters">
-<button data-time="0">0:00 · Zinc</button>
-<button data-time="17.8">0:18 · Connect</button>
-<button data-time="28.2">0:28 · Tirion</button>
-<button data-time="43.9">0:44 · Omega</button>
-<button data-time="62.5">1:03 · GitHub diff</button>
-<button data-time="77.8">1:18 · Recovery</button>
-<button data-time="96.9">1:37 · Eight hours</button>
-<button data-time="126.1">2:06 · Follow-up</button>
-<button data-time="135.7">2:16 · Replay</button>
+<button data-time="0">0:00 · Sonar finding</button>
+<button data-time="17.4">0:17 · Tirion fix</button>
+<button data-time="26.2">0:26 · PR gate</button>
+<button data-time="35.3">0:35 · Connect</button>
+<button data-time="45.7">0:45 · Tirion build</button>
+<button data-time="61.4">1:01 · Zinc</button>
+<button data-time="79.3">1:19 · Omega</button>
+<button data-time="102.6">1:42 · Recovery</button>
+<button data-time="121.7">2:01 · Five repos</button>
+<button data-time="150.9">2:30 · Follow-up</button>
+<button data-time="160.5">2:40 · Replay</button>
 </div>
 </section>
 <section><div class="tag">04 &nbsp; / &nbsp; Reproduce</div><h2>Check the receipts</h2>
 <p>Use Node 24.24.0 in a clean clone. Run <code>npm ci --ignore-scripts</code> followed by <code>npm run verify:contracts</code> for the archived shift, or <code>npm run test:recovery</code> for the controlled test. Run <code>npm run verify:submission</code> to check the current gate and deployed files. The model-backed version needs Tirion and Docker.</p>
 <div class="links"><a href="https://github.com/Manav9547/nightops#pull-the-plug">Follow the judge guide ↗</a><a href="https://github.com/Manav9547/nightops/tree/main/runs">Inspect raw evidence files ↗</a></div></section>
 </main>
-<footer><span>NightOps · Manav Jindal</span><a href="https://github.com/Manav9547/nightops/commit/5045c1af98e1f6b1a2de651acaeff47a28263d8b">Runtime 5045c1a ↗</a></footer>
+<footer><span>NightOps · Manav Jindal</span><a href="https://github.com/Manav9547/nightops/commit/5045c1af98e1f6b1a2de651acaeff47a28263d8b">Night 07 runtime 5045c1a ↗</a></footer>
 <script>
 const video=document.querySelector("video");
 for (const button of document.querySelectorAll("[data-time]"))button.addEventListener("click",()=>{video.currentTime=Number(button.dataset.time);video.play()});
