@@ -17,6 +17,7 @@
     "lab": "node lab/run.ts",
     "test:load": "node lab/load.ts",
     "test:recovery": "node --test --test-reporter=tap tests/recovery.test.ts",
+    "replay": "node lab/replay.ts",
     "recover": "node lab/recover.ts",
     "repair": "node lab/repair.ts",
     "doctor": "node src/cli.ts doctor",

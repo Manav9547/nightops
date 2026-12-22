@@ -1,0 +1,163 @@
+{
+  "meta": {
+    "id": "historical-range-trial02",
+    "mode": "lab",
+    "revision": "08dca284ba5446a026afdc34067b658f9da989eb",
+    "configHash": "91900a2a02b71c001e0140c81e0afd5b6169866c4eff4967f60bc6a74adb412c",
+    "started": "2026-12-22T08:58:42.805Z"
+  },
+  "execution": "workflow_run_b416b584-4112-4abd-b1c0-10a581d53906",
+  "input": {
+    "base": "08dca284ba5446a026afdc34067b658f9da989eb",
+    "tests": "c629214760c78c0a2235e896d335cccfb3a64466",
+    "digest": "91900a2a02b71c001e0140c81e0afd5b6169866c4eff4967f60bc6a74adb412c"
+  },
+  "image": "python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+  "scope": [
+    {
+      "name": "numeric_range",
+      "example": "tests.test_more.NumericRangeTests.test_eq_above_maxsize (args1=(0, 1000000000000000000000000000000, 1), args2=(0, 1000000000000000000000000000000, 1))"
+    }
+  ],
+  "tests": 935,
+  "inventory": "a5058cc4b27f86ffea1c35bab0a40a5ee3aad5fcfbe0212bf8cebd361f3bb064",
+  "skipped": 0,
+  "failed": [
+    "tests.test_more.NumericRangeTests.test_eq_above_maxsize (args1=(0, 1000000000000000000000000000000, 1), args2=(0, 1000000000000000000000000000000, 1))",
+    "tests.test_more.NumericRangeTests.test_eq_above_maxsize (args1=(0, 1000000000000000000000000000000, 1), args2=(0, 1000000000000000000000000000001, 1))",
+    "tests.test_more.NumericRangeTests.test_eq_above_maxsize (args1=(0, 1000000000000000000000000000000, 1), args2=(0, 2000000000000000000000000000000, 2))",
+    "tests.test_more.NumericRangeTests.test_eq_above_maxsize (args1=(0, 1000000000000000000000000000000, 1), args2=(1, 1000000000000000000000000000001, 1))",
+    "tests.test_more.NumericRangeTests.test_eq_above_maxsize (args1=(0, 1000000000000000000000000000000, 2), args2=(0, 999999999999999999999999999999, 2))",
+    "tests.test_more.NumericRangeTests.test_eq_above_maxsize (args1=(1000000000000000000000000000000, 0, -2), args2=(1000000000000000000000000000000, 1, -2))",
+    "tests.test_more.NumericRangeTests.test_hash_above_maxsize (args=(0, 1000000000000000000000000000000, 1))",
+    "tests.test_more.NumericRangeTests.test_hash_above_maxsize (args=(0, 1000000000000000000000000000000, 2))",
+    "tests.test_more.NumericRangeTests.test_hash_above_maxsize (args=(1000000000000000000000000000000, 0, -2))"
+  ],
+  "promptDigest": "1dd937fb2209f90ceb7fd4c47b3fdef74fb6fdb9790b1ab56659350b21c7f184",
+  "proposal": {
+    "edits": [
+      {
+        "old": "        len_self = len(self)\n        if len_self != len(other):",
+        "replacement": "        len_self = self._len\n        if len_self != other._len:"
+      },
+      {
+        "old": "        len_self = len(self)\n        if not len_self:",
+        "replacement": "        len_self = self._len\n        if not len_self:"
+      }
+    ]
+  },
+  "before": {
+    "analysis": "42ab5061-49c4-414d-96e6-8501953dce96",
+    "gate": "OK",
+    "total": 2,
+    "digest": "6b1a199256e5cf49795bb2c451215422b4f69a28f166230544d8c97862f8f48b",
+    "findings": [
+      {
+        "id": "e7bf12e8-2350-4b9f-bd9c-5084794c87ac",
+        "rule": "python:S8510",
+        "path": "more_itertools/more.py",
+        "line": 865,
+        "severity": "CRITICAL"
+      },
+      {
+        "id": "aac0c977-276a-412c-bb3a-2cb28cb1815e",
+        "rule": "python:S8516",
+        "path": "more_itertools/more.py",
+        "line": 2908,
+        "severity": "MAJOR"
+      }
+    ]
+  },
+  "after": {
+    "analysis": "0b259b0b-2888-47bb-8835-44a98049ee23",
+    "gate": "OK",
+    "total": 2,
+    "digest": "b97c08047ea55c9d7bfb4a044085f3d8cabfa4718ab7dcbe0fb983f8d1e1ac8d",
+    "findings": [
+      {
+        "id": "e7bf12e8-2350-4b9f-bd9c-5084794c87ac",
+        "rule": "python:S8510",
+        "path": "more_itertools/more.py",
+        "line": 865,
+        "severity": "CRITICAL"
+      },
+      {
+        "id": "aac0c977-276a-412c-bb3a-2cb28cb1815e",
+        "rule": "python:S8516",
+        "path": "more_itertools/more.py",
+        "line": 2908,
+        "severity": "MAJOR"
+      }
+    ]
+  },
+  "remaining": [],
+  "trace": [
+    {
+      "seq": 1,
+      "utc": "2026-12-22T08:59:12.637Z",
+      "role": "Sentinel",
+      "action": "before",
+      "outcome": "completed",
+      "ms": 29791,
+      "digest": "1cb4ef69168ef7b155a0224b52c73d35cc0503d1bd3144dfd88acdcafa9929e0"
+    },
+    {
+      "seq": 2,
+      "utc": "2026-12-22T09:00:13.335Z",
+      "role": "Detective",
+      "action": "red",
+      "outcome": "completed",
+      "ms": 60689,
+      "digest": "12a9873805ab7f6793aa403608585d5c884d6d062d802515b8edc001e4f7693f"
+    },
+    {
+      "seq": 3,
+      "utc": "2026-12-22T09:00:28.676Z",
+      "role": "Omega",
+      "action": "advisory",
+      "outcome": "completed",
+      "ms": 15217,
+      "digest": "44e454e0b4fee452042c7303ca76e0853b5c59d03c6cded82b29af4cb0b8eb19"
+    },
+    {
+      "seq": 4,
+      "utc": "2026-12-22T09:00:53.465Z",
+      "role": "Engineer",
+      "action": "proposal",
+      "outcome": "completed",
+      "ms": 24768,
+      "digest": "225cf59d363a39a03193a0699ef61555ec1da5dd45ad46eb9969fe37952771fa"
+    },
+    {
+      "seq": 5,
+      "utc": "2026-12-22T09:01:44.826Z",
+      "role": "Inspector",
+      "action": "green",
+      "outcome": "completed",
+      "ms": 51331,
+      "digest": "6a5e4643e2970c326cb1e3893adafe62026ed90eb14599582eb52ba3a7bc66e3"
+    },
+    {
+      "seq": 6,
+      "utc": "2026-12-22T09:02:11.223Z",
+      "role": "Inspector",
+      "action": "after",
+      "outcome": "completed",
+      "ms": 26395,
+      "digest": "a659ece4b5b273d6e8ff5fd5ea004309f91e7891db9458e509197923cce7c57c"
+    },
+    {
+      "seq": 7,
+      "utc": "2026-12-22T09:02:26.331Z",
+      "role": "Omega",
+      "action": "advisory",
+      "outcome": "completed",
+      "ms": 15095,
+      "digest": "3ac4dda9f8ab84da40e16c15c0391487283a65d37effb01d620ca1be5ea3d651"
+    }
+  ],
+  "reference": {
+    "digest": "b97c08047ea55c9d7bfb4a044085f3d8cabfa4718ab7dcbe0fb983f8d1e1ac8d",
+    "same": true
+  }
+}

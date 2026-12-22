@@ -1,0 +1,229 @@
+{
+  "meta": {
+    "id": "historical-exceptions-trial02",
+    "mode": "lab",
+    "revision": "9ed3dbb0ae527230cd156d91d0af305478558fba",
+    "configHash": "20cfb2a14c14fcbbb2008171930b05cfa3dc8c22dd78b24e422bec3bd7c7c827",
+    "started": "2026-12-22T09:02:31.639Z"
+  },
+  "execution": "workflow_run_aaf513b8-3b67-43e9-8fe4-6d80867d9364",
+  "input": {
+    "base": "9ed3dbb0ae527230cd156d91d0af305478558fba",
+    "tests": "def2dabea858b6ecb84ee0c52e6e07929f2c409c",
+    "digest": "20cfb2a14c14fcbbb2008171930b05cfa3dc8c22dd78b24e422bec3bd7c7c827"
+  },
+  "image": "python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+  "scope": [
+    {
+      "name": "one",
+      "example": "tests.test_more.OneTests.test_falsy_custom_exception"
+    },
+    {
+      "name": "only",
+      "example": "tests.test_more.OnlyTests.test_falsy_custom_exception"
+    }
+  ],
+  "tests": 918,
+  "inventory": "97785774f17d9c785f5b81f37a7c6d39406e25da1eafed2a3dfb77d60d4ba886",
+  "skipped": 0,
+  "failed": [
+    "tests.test_more.OneTests.test_falsy_custom_exception",
+    "tests.test_more.OneTests.test_too_long_does_not_evaluate_repr",
+    "tests.test_more.OnlyTests.test_falsy_custom_exception",
+    "tests.test_more.OnlyTests.test_too_long_does_not_evaluate_repr"
+  ],
+  "promptDigest": "97186944b1dcdc73a5cc8d07cbfae591dc6edeb6a40802ba4dc5cf31caa6cc5e",
+  "proposal": {
+    "edits": [
+      {
+        "old": "            raise too_long or ValueError(msg)\n        return first\n    raise too_short or ValueError('too few items in iterable (expected 1)')",
+        "replacement": "            raise too_long if too_long is not None else ValueError(msg)\n        return first\n    raise too_short if too_short is not None else ValueError('too few items in iterable (expected 1)')"
+      },
+      {
+        "old": "            raise too_long or ValueError(msg)\n        return first\n    return default",
+        "replacement": "            raise too_long if too_long is not None else ValueError(msg)\n        return first\n    return default"
+      }
+    ]
+  },
+  "before": {
+    "analysis": "68044de7-1e6a-4026-b2bf-e62ffe024786",
+    "gate": "OK",
+    "total": 2,
+    "digest": "660aa64c4c42429b8b6f6f042f6abfdbfdbbadd47195535d8c9b384f6d40f301",
+    "findings": [
+      {
+        "id": "c33e5f0c-08ed-4355-b6cf-b3c648e31044",
+        "rule": "python:S8510",
+        "path": "more_itertools/more.py",
+        "line": 850,
+        "severity": "CRITICAL"
+      },
+      {
+        "id": "ed2d8774-ea58-46e8-a06f-db6eb77f5cdf",
+        "rule": "python:S8516",
+        "path": "more_itertools/more.py",
+        "line": 2894,
+        "severity": "MAJOR"
+      }
+    ]
+  },
+  "after": {
+    "analysis": "f1d6ea0f-205f-415c-9fe5-996a60beed7a",
+    "gate": "OK",
+    "total": 2,
+    "digest": "caae9f47342ed513a2a7b8835e7c6a8ea646999fda5f7af8d1365c99207c3720",
+    "findings": [
+      {
+        "id": "c33e5f0c-08ed-4355-b6cf-b3c648e31044",
+        "rule": "python:S8510",
+        "path": "more_itertools/more.py",
+        "line": 850,
+        "severity": "CRITICAL"
+      },
+      {
+        "id": "ed2d8774-ea58-46e8-a06f-db6eb77f5cdf",
+        "rule": "python:S8516",
+        "path": "more_itertools/more.py",
+        "line": 2894,
+        "severity": "MAJOR"
+      }
+    ]
+  },
+  "remaining": [
+    "tests.test_more.OneTests.test_too_long_does_not_evaluate_repr",
+    "tests.test_more.OnlyTests.test_too_long_does_not_evaluate_repr"
+  ],
+  "priorExecution": "workflow_run_0d785c14-1d73-4574-b9f8-8e364f919abf",
+  "feedbackDigest": "d2ee86d1b88c85c177ad3729fc3ffced3b42d466b03789d6c78a3e5637a14a16",
+  "correction": {
+    "edits": [
+      {
+        "old": "        for second in iterator:\n            msg = (\n                f'Expected exactly one item in iterable, but got {first!r}, '\n                f'{second!r}, and perhaps more.'\n            )\n            raise too_long or ValueError(msg)\n        return first\n    raise too_short or ValueError('too few items in iterable (expected 1)')",
+        "replacement": "        for second in iterator:\n            if too_long is not None:\n                raise too_long\n            msg = (\n                f'Expected exactly one item in iterable, but got {first!r}, '\n                f'{second!r}, and perhaps more.'\n            )\n            raise ValueError(msg)\n        return first\n    raise too_short if too_short is not None else ValueError('too few items in iterable (expected 1)')"
+      },
+      {
+        "old": "        for second in iterator:\n            msg = (\n                f'Expected exactly one item in iterable, but got {first!r}, '\n                f'{second!r}, and perhaps more.'\n            )\n            raise too_long or ValueError(msg)\n        return first\n    return default",
+        "replacement": "        for second in iterator:\n            if too_long is not None:\n                raise too_long\n            msg = (\n                f'Expected exactly one item in iterable, but got {first!r}, '\n                f'{second!r}, and perhaps more.'\n            )\n            raise ValueError(msg)\n        return first\n    return default"
+      }
+    ]
+  },
+  "retryScan": {
+    "analysis": "c96b2609-c437-4ac0-9bad-b6010300589d",
+    "gate": "OK",
+    "total": 2,
+    "digest": "648f0d8e86b86b616ad37a7ed70d3b68b77150113b8acc826973895f4e261d18",
+    "findings": [
+      {
+        "id": "c33e5f0c-08ed-4355-b6cf-b3c648e31044",
+        "rule": "python:S8510",
+        "path": "more_itertools/more.py",
+        "line": 852,
+        "severity": "CRITICAL"
+      },
+      {
+        "id": "ed2d8774-ea58-46e8-a06f-db6eb77f5cdf",
+        "rule": "python:S8516",
+        "path": "more_itertools/more.py",
+        "line": 2896,
+        "severity": "MAJOR"
+      }
+    ]
+  },
+  "residual": [],
+  "trace": [
+    {
+      "seq": 1,
+      "utc": "2026-12-22T09:03:02.790Z",
+      "role": "Sentinel",
+      "action": "before",
+      "outcome": "completed",
+      "ms": 31098,
+      "digest": "023dcb76f9569e90dbdaa935d8e8ba9bb357deb0cee9f837be562a4ceecd90f8"
+    },
+    {
+      "seq": 2,
+      "utc": "2026-12-22T09:04:03.997Z",
+      "role": "Detective",
+      "action": "red",
+      "outcome": "completed",
+      "ms": 61201,
+      "digest": "2a4dc17850066e2afb1428a65902feacf706b8a53e99b485726934039851ae46"
+    },
+    {
+      "seq": 3,
+      "utc": "2026-12-22T09:04:17.004Z",
+      "role": "Omega",
+      "action": "advisory",
+      "outcome": "completed",
+      "ms": 12902,
+      "digest": "af9e246dd53ac6d1f1042f2925d41402e4f3ce478ae461ebd99b9ebef308ef23"
+    },
+    {
+      "seq": 4,
+      "utc": "2026-12-22T09:35:52.294Z",
+      "role": "Engineer",
+      "action": "proposal",
+      "outcome": "completed",
+      "ms": 30821,
+      "digest": "3e5731dd0f2ecca0f5d9a7afbe875a1e5e7c445babd9108d612f40dd0f3ce751"
+    },
+    {
+      "seq": 5,
+      "utc": "2026-12-22T09:36:54.980Z",
+      "role": "Inspector",
+      "action": "green",
+      "outcome": "completed",
+      "ms": 62668,
+      "digest": "7018bdb853fced7df3f8b5ab1e04e78b544e5eabac9613f3a6a2d79fd8fe5268"
+    },
+    {
+      "seq": 6,
+      "utc": "2026-12-22T09:37:23.779Z",
+      "role": "Inspector",
+      "action": "after",
+      "outcome": "completed",
+      "ms": 28798,
+      "digest": "ef4b53e27dd8b960c48eece7c53340e970a06e4d2ae5d302aa22a3810742f22a"
+    },
+    {
+      "seq": 7,
+      "utc": "2026-12-22T09:38:13.636Z",
+      "role": "Engineer",
+      "action": "correction",
+      "outcome": "completed",
+      "ms": 23524,
+      "digest": "02639ce549a67a7d813681aae69dba9434a1b63eff304759cf11f8ce181a26b1"
+    },
+    {
+      "seq": 8,
+      "utc": "2026-12-22T09:39:15.089Z",
+      "role": "Inspector",
+      "action": "retrySuite",
+      "outcome": "completed",
+      "ms": 61449,
+      "digest": "2d0af32e2d767c1c2d3ca02c76773217cdd50cfc119bbaa619ecd61a2c606b3d"
+    },
+    {
+      "seq": 9,
+      "utc": "2026-12-22T09:39:45.642Z",
+      "role": "Inspector",
+      "action": "retryScan",
+      "outcome": "completed",
+      "ms": 30552,
+      "digest": "311bb85e8c78f2f1cc11a287b134f63689a82d6f60c51af103632026fb28ca32"
+    },
+    {
+      "seq": 10,
+      "utc": "2026-12-22T09:40:04.134Z",
+      "role": "Omega",
+      "action": "advisory",
+      "outcome": "completed",
+      "ms": 18464,
+      "digest": "59b6eda535abd7fccb5829fb224d495cd3b24b386a9cbf0d07acdb1265906da8"
+    }
+  ],
+  "reference": {
+    "digest": "9bdf4426958c92d1cd42c037df306641b3e5185d6edc4a6c3dc5e1feca2a331c",
+    "same": false
+  }
+}
