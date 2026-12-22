@@ -1,0 +1,153 @@
+{
+  "meta": {
+    "id": "historical-padding-trial02",
+    "mode": "lab",
+    "revision": "4aeb4338ae1407d8da9723e86da99efeb446f719",
+    "configHash": "c1f440ea13b606be0a67babc86ce1d485621a192a5b61e4cc952078c83b4754f",
+    "started": "2026-12-22T08:55:09.093Z"
+  },
+  "execution": "workflow_run_6170b132-c4b0-41cd-8491-33030ec1af4c",
+  "input": {
+    "base": "4aeb4338ae1407d8da9723e86da99efeb446f719",
+    "tests": "af341af7fd98bd77246930eed7260ee64f83201e",
+    "digest": "c1f440ea13b606be0a67babc86ce1d485621a192a5b61e4cc952078c83b4754f"
+  },
+  "image": "python@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14",
+  "scope": [
+    {
+      "name": "replace",
+      "example": "tests.test_more.ReplaceTests.test_empty_iterable_window_size (window_size=2)"
+    }
+  ],
+  "tests": 931,
+  "inventory": "c176f590bc4e0ef23b7b4a4bb0e22b055edca3505f1826112723995b78ba9059",
+  "skipped": 0,
+  "failed": [
+    "tests.test_more.ReplaceTests.test_empty_iterable_window_size (window_size=2)",
+    "tests.test_more.ReplaceTests.test_empty_iterable_window_size (window_size=3)",
+    "tests.test_more.ReplaceTests.test_empty_iterable_window_size_match"
+  ],
+  "promptDigest": "717def1b8e67516a373ccb691f25cad83bb99e02b084b68f82ceab7d961b3835",
+  "proposal": {
+    "edits": [
+      {
+        "old": "    windows = windowed(it, window_size)",
+        "replacement": "    windows = windowed(it, window_size, fillvalue=_marker)"
+      }
+    ]
+  },
+  "before": {
+    "analysis": "ea8d70d7-c42b-4167-8f20-a2d8e2af89a0",
+    "gate": "OK",
+    "total": 2,
+    "digest": "1bdc5f323ea18906436a42268b942d5b4d15ac8b3ff17c1211a59fb192fa068e",
+    "findings": [
+      {
+        "id": "7985b1fc-b6dc-4d5a-8c9b-4f50df087fd7",
+        "rule": "python:S8510",
+        "path": "more_itertools/more.py",
+        "line": 853,
+        "severity": "CRITICAL"
+      },
+      {
+        "id": "ecf844ef-2d5a-4903-9e39-6cef19cc3a00",
+        "rule": "python:S8516",
+        "path": "more_itertools/more.py",
+        "line": 2898,
+        "severity": "MAJOR"
+      }
+    ]
+  },
+  "after": {
+    "analysis": "a2fb0c54-ddb4-4e8f-b8c0-d6bf301a7992",
+    "gate": "OK",
+    "total": 2,
+    "digest": "f75b646f38aebf7949c20692accdb1fb02239c46cc54d98cbebcd2b81cf0fa9c",
+    "findings": [
+      {
+        "id": "7985b1fc-b6dc-4d5a-8c9b-4f50df087fd7",
+        "rule": "python:S8510",
+        "path": "more_itertools/more.py",
+        "line": 853,
+        "severity": "CRITICAL"
+      },
+      {
+        "id": "ecf844ef-2d5a-4903-9e39-6cef19cc3a00",
+        "rule": "python:S8516",
+        "path": "more_itertools/more.py",
+        "line": 2898,
+        "severity": "MAJOR"
+      }
+    ]
+  },
+  "remaining": [],
+  "trace": [
+    {
+      "seq": 1,
+      "utc": "2026-12-22T08:55:39.751Z",
+      "role": "Sentinel",
+      "action": "before",
+      "outcome": "completed",
+      "ms": 30594,
+      "digest": "a6005066638039505e6d979adbaf3af7654652d194ad4f6cc6fd76ae22e2d09c"
+    },
+    {
+      "seq": 2,
+      "utc": "2026-12-22T08:56:26.382Z",
+      "role": "Detective",
+      "action": "red",
+      "outcome": "completed",
+      "ms": 46624,
+      "digest": "98d119d6ec98bb1e8bafc9e4a9a3a1b14271e1b0fa9f7b5c21dc0f223cd5fa0d"
+    },
+    {
+      "seq": 3,
+      "utc": "2026-12-22T08:56:40.683Z",
+      "role": "Omega",
+      "action": "advisory",
+      "outcome": "completed",
+      "ms": 14208,
+      "digest": "cc2ce9f501060500cfa0612a520299696866ec3f61ae193fad48fd1c90382a92"
+    },
+    {
+      "seq": 4,
+      "utc": "2026-12-22T08:57:03.823Z",
+      "role": "Engineer",
+      "action": "proposal",
+      "outcome": "completed",
+      "ms": 23097,
+      "digest": "55fe6d11395fb539a42aa6d8d29d954c9646e007ab4cb7e18edf5c82480e0cf1"
+    },
+    {
+      "seq": 5,
+      "utc": "2026-12-22T08:57:56.770Z",
+      "role": "Inspector",
+      "action": "green",
+      "outcome": "completed",
+      "ms": 52871,
+      "digest": "eae63669d689df69b26c52ae211db85cb61babd92cdc9b142acaff827da247bb"
+    },
+    {
+      "seq": 6,
+      "utc": "2026-12-22T08:58:21.919Z",
+      "role": "Inspector",
+      "action": "after",
+      "outcome": "completed",
+      "ms": 25147,
+      "digest": "94e7b247cab413ca5798f5d785690fc5aceb397f23f79938746a76709106287b"
+    },
+    {
+      "seq": 7,
+      "utc": "2026-12-22T08:58:37.929Z",
+      "role": "Omega",
+      "action": "advisory",
+      "outcome": "completed",
+      "ms": 15995,
+      "digest": "b671f540cf6708863d3decbedc6809a238fe6b61e946c7455daf575090a1dc0f"
+    }
+  ],
+  "reference": {
+    "digest": "b8bdf45a5d467749847b8cbd510eeb9a0c0ccac599dee25c1e950ab71d2c7fcb",
+    "same": true
+  }
+}

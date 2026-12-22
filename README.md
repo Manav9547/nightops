@@ -10,7 +10,7 @@
 | night-07 · 5 repos, 8 hours | 480 of 480 polls returned. Two functional drafts passed 15 focused checks. Two process kills produced no duplicate draft. | [Interactive report](https://manav9547.github.io/nightops/console/#morning) · [652 receipts](runs/night-07/events.jsonl) |
 | After night-07 | A separate retry removed a redundant condition in Company Brain. All four output checks passed. | [Draft #3](https://github.com/Manav9547/company-brain/pull/3/files) · [SonarCloud gate](https://sonarcloud.io/dashboard?id=Manav9547_company-brain&pullRequest=3) |
 
-[Watch the demo](https://manav9547.github.io/nightops/#demo) · [Connect a repository](https://manav9547.github.io/nightops/console/#repositories) · [Verify the evidence](#judge-quick-start)
+[Watch the demo](https://manav9547.github.io/nightops/#demo) · [Repair challenge](https://manav9547.github.io/nightops/#challenge) · [Connect a repository](https://manav9547.github.io/nightops/console/#repositories) · [Verify the evidence](#judge-quick-start)
 
 ## Night-06 · How Sonar and Tirion fixed a sort
 
@@ -20,6 +20,14 @@
 4. **Two checks answered different questions.** A local SonarQube rescan of the published commit confirmed the selected finding was gone, reducing the local finding count from two to one. [SonarCloud passed the PR](https://sonarcloud.io/dashboard?id=Manav9547_company-brain&pullRequest=2) with zero new issues. Both drafts target the same unchanged base.
 
 The [overnight run](runs/night-06/handover.json) lasted from 18:46:41 to 02:46:51 IST on December 20–21, 2026. Of 192 scheduled polls, 174 returned profiles and 168 matched a Cloud analysis to the expected commit. The [302 receipts](runs/night-06/events.jsonl) include 18 failed polls and six unconfirmed Cloud lookups.
+
+## Could NightOps pass someone else’s tests?
+
+I chose three historical bugs in [more-itertools](https://github.com/more-itertools/more-itertools). Omega ran the maintainers’ regression tests against the earlier source. Tirion started with one failing example per affected definition. I supplied no bug-specific tests or fix patterns. The challenge kept the maintainers’ patches out of the prompts.
+
+**The first exception patch passed local SonarQube but failed two withheld tests.** I added one correction step that returned the remaining failures to Tirion. The new edit passed all 918 tests. The other two cases passed 931 and 935 tests on their first proposals. Both matched the maintainers’ Python syntax trees. The exception fix differed.
+
+These were local replays after the shifts. No upstream PRs were opened. [Compare the edits](https://manav9547.github.io/nightops/#challenge) · [Run the three cases without a model account](runs/replay-01/#reproduce-a-result)
 
 ## Night-07 · Tests caught what Sonar missed
 
