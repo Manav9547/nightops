@@ -19,6 +19,8 @@
     "test:recovery": "node --test --test-reporter=tap tests/recovery.test.ts",
     "replay": "node lab/replay.ts",
     "recover": "node lab/recover.ts",
+    "plug": "node lab/recover.ts --run-id judge --pace 4",
+    "morning": "node lab/morning.ts runs/night-07 --check",
     "repair": "node lab/repair.ts",
     "doctor": "node src/cli.ts doctor",
     "shift": "node src/cli.ts shift",
