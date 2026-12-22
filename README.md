@@ -2,15 +2,60 @@
 
 [![GitHub Actions](https://github.com/Manav9547/nightops/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Manav9547/nightops/actions/workflows/ci.yml) [![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=Manav9547_nightops&metric=alert_status)](https://sonarcloud.io/dashboard?id=Manav9547_nightops&branch=main) · [MIT license](LICENSE) · [Recovery trace](runs/unplug-01/terminal.jsonl) · [Operating guide](docs/operations.md)
 
-**NightOps watches public GitHub repositories and opens tested draft pull requests for human review.** During night-06, SonarQube flagged a missing sort comparator in Company Brain. Tirion wrote the fix, and SonarCloud passed [draft #2](https://github.com/Manav9547/company-brain/pull/2/files) with zero new issues.
+**NightOps is an overnight team of Omega agents that turns failing checks and SonarQube findings into tested draft pull requests, and tells you each morning what it fixed, what it refused and why.** Every code change is written by Tirion, verified in an isolated container, rescanned by SonarQube and published only as an unmerged draft. Humans decide what merges.
+
+**The chore:** a backlog of SonarQube findings and quiet regressions that nobody has time to triage. **The morning result:** a short review queue with links to exact diffs, before/after test counts and the Sonar verdict for each one.
 
 | Run | What happened | Evidence |
 | --- | --- | --- |
-| night-06 · 2 repos, 8 hours | One TypeScript fix. Both versions passed 63 tests and a production build. | [One-line diff](runs/night-06/change.json) · [SonarCloud gate](https://sonarcloud.io/dashboard?id=Manav9547_company-brain&pullRequest=2) |
-| night-07 · 5 repos, 8 hours | 480 of 480 polls returned. Two functional drafts passed 15 focused checks. Two process kills produced no duplicate draft. | [Interactive report](https://manav9547.github.io/nightops/console/#morning) · [652 receipts](runs/night-07/events.jsonl) |
-| After night-07 | A separate retry removed a redundant condition in Company Brain. All four output checks passed. | [Draft #3](https://github.com/Manav9547/company-brain/pull/3/files) · [SonarCloud gate](https://sonarcloud.io/dashboard?id=Manav9547_company-brain&pullRequest=3) |
+| night-07 · 5 repos, 8 hours | 480 of 480 polls answered. Two functional drafts passed 15 focused checks. Two deliberate process kills produced no duplicate draft. One repository was blocked and reported honestly. | [**Morning report**](runs/night-07/) · [652 receipts](runs/night-07/events.jsonl) · [Interactive replay](https://manav9547.github.io/nightops/console/#morning) |
+| night-06 · 2 repos, 8 hours | SonarQube rule S2871 found in Company Brain. Tirion fixed it. 63 tests and a production build passed before and after. | [Draft #2](https://github.com/Manav9547/company-brain/pull/2/files) · [SonarCloud PR gate](https://sonarcloud.io/dashboard?id=Manav9547_company-brain&pullRequest=2) |
+| After night-07 | A separate retry removed a redundant condition (S3923) in Company Brain. Excluded from shift totals. | [Draft #3](https://github.com/Manav9547/company-brain/pull/3/files) · [SonarCloud PR gate](https://sonarcloud.io/dashboard?id=Manav9547_company-brain&pullRequest=3) |
 
-[Watch the demo](https://manav9547.github.io/nightops/#demo) · [Repair challenge](https://manav9547.github.io/nightops/#challenge) · [Connect a repository](https://manav9547.github.io/nightops/console/#repositories) · [Verify the evidence](#judge-quick-start)
+[Watch the 3-minute demo](https://manav9547.github.io/nightops/#demo) · [Pull the plug yourself](#pull-the-plug-yourself-one-minute) · [Judge quick start](#judge-quick-start) · [Connect a repository](https://manav9547.github.io/nightops/console/#repositories)
+
+## For judges · where each criterion is answered
+
+| Criterion | Evidence you can open or run |
+| --- | --- |
+| **Tirion and SonarQube** | Tirion built the scaffold, Omega workflows, scheduler, repair policies, Docker verifier, Sonar integration and tests across [31 recorded sessions](runs/tirion-sessions.json) (30 completed, 182 tool calls, every session in `fail-on-ask` mode with no approval bypass), each linked to its development PR. The [quality gate on main passes](https://sonarcloud.io/dashboard?id=Manav9547_nightops&branch=main) with about 24,500 lines of code and zero bugs, vulnerabilities, code smells or open hotspots. SonarQube found [19 issues in this repository](https://sonarcloud.io/project/issues?id=Manav9547_nightops&resolved=true) that were then fixed. At runtime, Sonar findings are the agents' work queue. |
+| **Omega** | Nine roles with one job each ([table below](#the-team)). Each Omega node checkpoints to SQLite, and a restarted process skips completed nodes. The [eight-hour night-07 log](runs/night-07/events.jsonl) has timestamped receipts and a [readable morning report](runs/night-07/) generated from them. Run `npm run plug` to test recovery yourself. |
+| **Working together** | Omega agents hand every code change to Tirion. The Omega Planner and Skeptic call their model through Tirion. Tirion's Engineer edit must pass isolated tests and a local SonarQube rescan with no new findings before the Publisher may open a draft. Reviewers then recheck each draft and its SonarCloud PR gate. NightOps never merges. |
+| **Would a team leave it running?** | It only writes when a repository has an explicit, file-scoped grant. It records the intent to publish in SQLite before the GitHub call, so a crash cannot create a duplicate. It stops instead of looping: night-07 blocked Company Brain four times and [said so](runs/night-07/#what-went-wrong-and-what-changed-after). |
+| **Demo** | [2 min 58 s narrated video](https://manav9547.github.io/nightops/#demo): the Sonar finding, Tirion's patch, the passing gate and the pull-the-plug test. |
+
+## The team
+
+| Role | Runs as | Job | Hands to |
+| --- | --- | --- | --- |
+| **Sentinel** | Omega tool step | Polls GitHub Actions and SonarQube Cloud for each repository every five minutes | Detective, or Reviewer for an existing draft |
+| **Detective** | Omega tool step | Reproduces the failure twice in an offline container and records the failing checks | Planner |
+| **Planner** | Omega agent, model via Tirion | Picks one supported finding and writes a 300-character verification plan as strict JSON | Guard |
+| **Guard** | Omega tool step | Rejects any plan that names an unknown ticket, changes the candidate list or breaks the schema | Skeptic |
+| **Skeptic** | Omega agent, model via Tirion | Reviews the plan adversarially and can veto it. It cannot authorize a repair. | Engineer |
+| **Engineer** | Tirion | Proposes the smallest edit inside the pinned file and allowed fix pattern | Inspector |
+| **Inspector** | Docker and local SonarQube | Runs the tests before and after, then rescans the changed file. Any new finding blocks publication. | Publisher |
+| **Publisher** | GitHub | Saves the publication intent, then opens or reconciles one draft PR. It never merges. | Reviewer |
+| **Reviewer and Reporter** | Worker | Recheck drafts and their SonarCloud gates through the night, then write the morning report | You |
+
+## Pull the plug yourself (one minute)
+
+```sh
+npm ci --ignore-scripts
+npm run plug
+```
+
+Each role pauses for four seconds. **Press Ctrl+C whenever you like**, then run `npm run plug` again. The second process finds the saved Omega checkpoint, lists the roles it restored without running them again, finishes the job and prints a check:
+
+```text
+Found saved Omega checkpoint for judge; resuming instead of starting over
+Restored without re-running: Sentinel, Detective
+Pull-the-plug proof · 2 process starts · each role executed once: Sentinel 1, Detective 1, Engineer 1, Inspector 1, Reporter 1
+Engineer saved 1106924fde59 · Inspector verified 1106924fde59
+PASS no completed step was repeated
+```
+
+A role you interrupt mid-step had not finished, so it runs again. Use `npm run plug -- --run-id <new name>` for another attempt. This uses the controlled booking sample and needs no accounts. To use a real Tirion proposal and Docker verification, see [Pull the plug](#pull-the-plug).
 
 ## Night-06 · How Sonar and Tirion fixed a sort
 
@@ -114,7 +159,10 @@ npm run verify:contracts
 npm run verify:fleet
 npm run lab -- run --case boundary
 npm run test:recovery
+npm run morning
 ```
+
+`npm run morning` regenerates the [night-07 morning report](runs/night-07/) from its receipts and fails if the committed copy differs.
 
 In a full Git clone, `npm run verify:build` checks the merge parents and 16 integrated file hashes against [six Tirion session receipts](runs/build-receipts.json). The session IDs, prompts, raw response digests and pre-review hashes are locally recorded and unsigned. Git verifies the reviewed files. [Replay the Python checks](docs/operations.md#python-regression-checks-and-night-07) with Docker and GitHub CLI access.
 
@@ -203,4 +251,4 @@ The scheduler polls each repository independently every five minutes. The [npm f
 
 ## Credits
 
-**Tirion** was the primary builder for the scaffold, booking service, Omega workflows, scheduler, repair policies, Docker verifier, Sonar integration, reporting and tests. **OpenAI Codex** helped integrate the multi-repository worker, GitHub publisher and React dashboard, using shadcn/ui patterns and Radix primitives. It also assisted with review, testing, fixes, development PRs and demo production. Tirion used the OpenAI Codex provider. **Kokoro** generated the demo narration locally using the `af_heart` voice via [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx). [AIOps-Guardian](https://github.com/Manav9547/AIOps-Guardian) inspired the separation of service and supervisor. NightOps has its own implementation, scenarios and evidence.
+**Tirion** was the primary builder for the scaffold, booking service, Omega workflows, scheduler, repair policies, Docker verifier, Sonar integration, reporting and tests. **OpenAI Codex** helped integrate the multi-repository worker, GitHub publisher and React dashboard, using shadcn/ui patterns and Radix primitives. It also assisted with review, testing, fixes, development PRs and demo production. Tirion used the OpenAI Codex provider. **Claude Code** (Claude Opus) handled the final-day work after Tirion's provider quota ran out: the paced pull-the-plug command, the receipt-generated night-07 morning report, the Tirion session ledger and this README. **Kokoro** generated the demo narration locally using the `af_heart` voice via [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx). [AIOps-Guardian](https://github.com/Manav9547/AIOps-Guardian) inspired the separation of service and supervisor. NightOps has its own implementation, scenarios and evidence.
