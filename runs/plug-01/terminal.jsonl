@@ -1,0 +1,34 @@
+{"at": "2026-12-23T13:03:44.208Z", "kind": "input", "line": "$ npm run plug"}
+{"at": "2026-12-23T13:03:44.313Z", "kind": "output", "line": "> nightops@0.1.0 plug"}
+{"at": "2026-12-23T13:03:44.313Z", "kind": "output", "line": "> node lab/recover.ts --run-id judge --pace 4"}
+{"at": "2026-12-23T13:03:45.981Z", "kind": "output", "line": "LAB judge PID 551"}
+{"at": "2026-12-23T13:03:46.000Z", "kind": "output", "line": "Sentinel"}
+{"at": "2026-12-23T13:03:46.001Z", "kind": "output", "line": "  working · Sentinel · press Ctrl+C now to pull the plug"}
+{"at": "2026-12-23T13:03:50.008Z", "kind": "output", "line": "Detective"}
+{"at": "2026-12-23T13:03:50.008Z", "kind": "output", "line": "  working · Detective · press Ctrl+C now to pull the plug"}
+{"at": "2026-12-23T13:03:54.346Z", "kind": "output", "line": "Matched twice: oracle: touching intervals are independently bookable"}
+{"at": "2026-12-23T13:03:54.385Z", "kind": "output", "line": "Engineer"}
+{"at": "2026-12-23T13:03:54.385Z", "kind": "output", "line": "  working · Engineer · press Ctrl+C now to pull the plug"}
+{"at": "2026-12-23T13:03:58.394Z", "kind": "output", "line": "Controlled restoration 1106924fde59a2c87aa888da16295da82136d1a71402dad14bf5db9381634f94"}
+{"at": "2026-12-23T13:03:58.397Z", "kind": "output", "line": "Inspector"}
+{"at": "2026-12-23T13:03:58.397Z", "kind": "output", "line": "  working · Inspector · press Ctrl+C now to pull the plug"}
+{"at": "2026-12-23T13:03:59.597Z", "kind": "input", "line": "^C"}
+{"at": "2026-12-23T13:03:59.609Z", "kind": "exit", "line": "2"}
+{"at": "2026-12-23T13:03:59.609Z", "kind": "input", "line": "$ npm run plug"}
+{"at": "2026-12-23T13:03:59.714Z", "kind": "output", "line": "> nightops@0.1.0 plug"}
+{"at": "2026-12-23T13:03:59.714Z", "kind": "output", "line": "> node lab/recover.ts --run-id judge --pace 4"}
+{"at": "2026-12-23T13:04:01.731Z", "kind": "output", "line": "LAB judge PID 600"}
+{"at": "2026-12-23T13:04:01.732Z", "kind": "output", "line": "Found saved Omega checkpoint for judge; resuming instead of starting over"}
+{"at": "2026-12-23T13:04:01.732Z", "kind": "output", "line": "Resuming workflow_run_d525e8ae-2488-4f45-bd4a-a9d2e47e8f3f next [ 'Inspector' ]"}
+{"at": "2026-12-23T13:04:01.732Z", "kind": "output", "line": "Restored without re-running: Sentinel, Detective, Engineer"}
+{"at": "2026-12-23T13:04:01.758Z", "kind": "output", "line": "Inspector"}
+{"at": "2026-12-23T13:04:01.760Z", "kind": "output", "line": "  working · Inspector · press Ctrl+C now to pull the plug"}
+{"at": "2026-12-23T13:04:05.764Z", "kind": "output", "line": "Verifying 1106924fde59a2c87aa888da16295da82136d1a71402dad14bf5db9381634f94"}
+{"at": "2026-12-23T13:04:05.935Z", "kind": "output", "line": "Reporter"}
+{"at": "2026-12-23T13:04:05.935Z", "kind": "output", "line": "  working · Reporter · press Ctrl+C now to pull the plug"}
+{"at": "2026-12-23T13:04:09.980Z", "kind": "output", "line": "Pull-the-plug proof · 2 process starts · each role executed once: Sentinel 1, Detective 1, Engineer 1, Inspector 1, Reporter 1"}
+{"at": "2026-12-23T13:04:09.981Z", "kind": "output", "line": "Engineer saved 1106924fde59 · Inspector verified 1106924fde59"}
+{"at": "2026-12-23T13:04:09.981Z", "kind": "output", "line": "PASS no completed step was repeated"}
+{"at": "2026-12-23T13:04:09.981Z", "kind": "output", "line": "Verified · 5 role receipts · 0 remote writes"}
+{"at": "2026-12-23T13:04:09.981Z", "kind": "output", "line": "{\"id\":\"judge\",\"mode\":\"lab\",\"revision\":\"f4243a7ec7e1fd3389acf81e25a5cb2dc43d64f1\",\"configHash\":\"928ed8e09e97b1c65dfd750258802699a5bbf793e3913a4acbe146a01a372ed4\",\"started\":\"2026-12-23T13:03:45.979Z\"}"}
+{"at": "2026-12-23T13:04:10.007Z", "kind": "exit", "line": "0"}

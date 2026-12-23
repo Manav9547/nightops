@@ -22,7 +22,7 @@
 | **Omega** | Nine roles with one job each ([table below](#the-team)). Each Omega node checkpoints to SQLite, and a restarted process skips completed nodes. The [eight-hour night-07 log](runs/night-07/events.jsonl) has timestamped receipts and a [readable morning report](runs/night-07/) generated from them. Run `npm run plug` to test recovery yourself. |
 | **Working together** | Omega agents hand every code change to Tirion. The Omega Planner and Skeptic call their model through Tirion. Tirion's Engineer edit must pass isolated tests and a local SonarQube rescan with no new findings before the Publisher may open a draft. Reviewers then recheck each draft and its SonarCloud PR gate. NightOps never merges. |
 | **Would a team leave it running?** | It only writes when a repository has an explicit, file-scoped grant. It records the intent to publish in SQLite before the GitHub call, so a crash cannot create a duplicate. It stops instead of looping: night-07 blocked Company Brain four times and [said so](runs/night-07/#what-went-wrong-and-what-changed-after). |
-| **Demo** | [2 min 58 s narrated video](https://manav9547.github.io/nightops/#demo): the Sonar finding, Tirion's patch, the passing gate and the pull-the-plug test. |
+| **Demo** | [2 min 58 s narrated video](https://manav9547.github.io/nightops/#demo): the Sonar finding, Tirion's patch, the passing gate and, at 2:01, a [recorded Ctrl+C and resume](runs/plug-01/). |
 
 ## The team
 
@@ -55,7 +55,7 @@ Engineer saved 1106924fde59 · Inspector verified 1106924fde59
 PASS no completed step was repeated
 ```
 
-A role you interrupt mid-step had not finished, so it runs again. Use `npm run plug -- --run-id <new name>` for another attempt. This uses the controlled booking sample and needs no accounts. To use a real Tirion proposal and Docker verification, see [Pull the plug](#pull-the-plug).
+A role you interrupt mid-step had not finished, so it runs again. On Windows, npm may ask `Terminate batch job (Y/N)?` after Ctrl+C. Answer `Y`. Use `npm run plug -- --run-id <new name>` for another attempt. This uses the controlled booking sample and needs no accounts. It has been tested with real Ctrl+C on Windows and Linux with Node 22.18.0 and on Linux with Node 24.24.0. [See a recorded session](runs/plug-01/). To use a real Tirion proposal and Docker verification, see [Pull the plug](#pull-the-plug).
 
 ## Night-06 · How Sonar and Tirion fixed a sort
 
@@ -251,4 +251,4 @@ The scheduler polls each repository independently every five minutes. The [npm f
 
 ## Credits
 
-**Tirion** was the primary builder for the scaffold, booking service, Omega workflows, scheduler, repair policies, Docker verifier, Sonar integration, reporting and tests. **OpenAI Codex** helped integrate the multi-repository worker, GitHub publisher and React dashboard, using shadcn/ui patterns and Radix primitives. It also assisted with review, testing, fixes, development PRs and demo production. Tirion used the OpenAI Codex provider. **Claude Code** (Claude Opus) handled the final-day work after Tirion's provider quota ran out: the paced pull-the-plug command, the receipt-generated night-07 morning report, the Tirion session ledger and this README. **Kokoro** generated the demo narration locally using the `af_heart` voice via [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx). [AIOps-Guardian](https://github.com/Manav9547/AIOps-Guardian) inspired the separation of service and supervisor. NightOps has its own implementation, scenarios and evidence.
+**Tirion** was the primary builder for the scaffold, booking service, Omega workflows, scheduler, repair policies, Docker verifier, Sonar integration, reporting and tests. **OpenAI Codex** helped integrate the multi-repository worker, GitHub publisher and React dashboard, using shadcn/ui patterns and Radix primitives. It also assisted with review, testing, fixes, development PRs and demo production. Tirion used the OpenAI Codex provider. **Claude Code** (Claude Opus) handled the final-day work after Tirion's provider quota ran out: the paced pull-the-plug command, the receipt-generated night-07 morning report, the Tirion session ledger, the plug-test segment of the demo and this README. **Kokoro** generated the demo narration locally using the `af_heart` voice via [kokoro-onnx](https://github.com/thewh1teagle/kokoro-onnx). [AIOps-Guardian](https://github.com/Manav9547/AIOps-Guardian) inspired the separation of service and supervisor. NightOps has its own implementation, scenarios and evidence.
