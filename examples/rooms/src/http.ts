@@ -34,6 +34,7 @@ export function createRoomsServer(rooms: Rooms) {
       if (request.method === "POST" && url.pathname === "/reservations") {
         let body = "";
         let size = 0;
+        request.setEncoding("utf8");
         for await (const chunk of request) {
           size += Buffer.byteLength(chunk);
           if (size > 65536) throw new RoomsError(400, "Body too large");
