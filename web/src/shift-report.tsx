@@ -3,6 +3,7 @@ import { Progress } from "radix-ui";
 import { ArrowUpRight, GitPullRequestDraft, Radio, Timer, Fingerprint } from "lucide-react";
 import "./shift-report.css";
 import { RepairStories } from "./repair-stories";
+import { Setbacks } from "./setbacks";
 
 type Sample = { action: string; outcome: string; detail: string; utc: string; ms: number };
 type Observation = {
@@ -347,7 +348,12 @@ export function ShiftReport({ local }: { local: boolean }) {
       {meta.id === "night-07" &&
         complete &&
         meta.revision === latest?.meta.revision &&
-        meta.started === latest?.meta.started && <RepairStories />}
+        meta.started === latest?.meta.started && (
+          <>
+            <RepairStories />
+            <Setbacks />
+          </>
+        )}
       <div className="sr-switch">
         <strong>{data.samples.filter((s) => s.outcome === "poll").length} polls returned</strong>
         <span>
