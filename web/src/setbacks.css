@@ -1,0 +1,41 @@
+.setbacks {
+  margin: 24px 0;
+  padding: 20px 22px;
+  border: 1px solid #5a4636;
+  border-radius: 14px;
+  background: #1d1a1c;
+}
+.setbacks h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font-size: 20px;
+  font-weight: 550;
+  color: var(--warn);
+}
+.setbacks h3 svg {
+  width: 19px;
+}
+.setbacks ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.setbacks strong {
+  font-weight: 550;
+}
+.setbacks p {
+  margin: 6px 0;
+}
+.setbacks small {
+  display: block;
+  color: var(--sub);
+}
+.setbacks a {
+  display: inline;
+  text-decoration: underline;
+}
