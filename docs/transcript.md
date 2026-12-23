@@ -1,6 +1,6 @@
 # NightOps demo transcript
 
-This screen recording combines the overnight Company Brain repair (night-06), the five-repository shift (night-07), its separate follow-up, earlier development footage and a separate recovery lab. It condenses waiting time. The event displays use recorded log entries. Narration uses the synthetic af_heart voice from [Kokoro](https://github.com/thewh1teagle/kokoro-onnx).
+This screen recording combines the overnight Company Brain repair (night-06), the five-repository shift (night-07), its separate follow-up, earlier development footage a separate recovery lab and a [recorded Ctrl+C test](../runs/plug-01/) on the controlled sample. It condenses waiting time. The event displays use recorded log entries. Narration uses the synthetic af_heart voice from [Kokoro](https://github.com/thewh1teagle/kokoro-onnx).
 
 - **0:00** SonarQube flagged two string sorts in Company Brain. One already had a draft. NightOps investigated the other during an eight-hour shift.
 - **0:09** NightOps confirmed the values were strings. Omega passed the proposed repair through a guard and a reviewer who could veto it.
@@ -16,9 +16,9 @@ This screen recording combines the overnight Company Brain repair (night-06), th
 - **1:34** I tested a failure that worries me more than a bad suggestion. What if the worker dies right after GitHub accepts a draft?
 - **1:42** During the shift, a supervisor killed the repair process twice. Once after verification, then immediately after GitHub accepted the draft.
 - **1:52** Both restarts recovered the same verified edit. NightOps found the existing draft by its incident marker. One edit. One pull request.
-- **2:01** The scheduler stayed up across five repositories. All four hundred and eighty polls returned. Only two repositories had cloud analysis.
-- **2:10** NightOps rechecked both fixes eight times each. Local Sonar scans covered each changed file. The full Python applications weren’t tested.
-- **2:20** Company Brain exposed a flaw in NightOps itself. The planner exceeded its limit by eight characters. Every retry restored the same invalid answer.
-- **2:30** I added one constrained correction. In a separate follow-up, the agent removed a redundant conditional. SonarCloud passed the published commit.
-- **2:40** You can reproduce those failures, verify all three patches against GitHub, and check every five-minute interval.
-- **2:47** My morning report tells me what failed, which fixes passed, and where the worker stopped. Every repair stays in draft for human review.
+- **2:01** Control C stops this run mid-job. The same command resumes at Inspector, and every role ran exactly once.
+- **2:09** The scheduler stayed up across five repositories. All four hundred and eighty polls returned. Only two repositories had cloud analysis.
+- **2:18** NightOps rechecked both fixes eight times each. Local Sonar scans covered each changed file. The full Python applications weren’t tested.
+- **2:28** Company Brain exposed a flaw in NightOps itself. The planner exceeded its limit by eight characters. Every retry restored the same invalid answer.
+- **2:38** I added one constrained correction. In a separate follow-up, the agent removed a redundant conditional. SonarCloud passed the published commit.
+- **2:48** My morning report tells me what failed, which fixes passed, and where the worker stopped. Every repair stays in draft for human review.
