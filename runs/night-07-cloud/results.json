@@ -1,0 +1,90 @@
+{
+  "recorded": "2026-12-23T13:38:07Z",
+  "source": "sonarcloud.io public API",
+  "results": [
+    {
+      "repository": "Manav9547/GlobalLaunchAI",
+      "pullRequest": 1,
+      "commit": "9b684b524019d3a86a85d33d668b52a9cf7b3e9b",
+      "analyzed": "2026-12-23T13:36:05+0000",
+      "gate": "OK",
+      "newIssues": 0,
+      "conditions": [
+        {
+          "metricKey": "new_reliability_rating",
+          "status": "OK",
+          "actualValue": "1"
+        },
+        {
+          "metricKey": "new_security_rating",
+          "status": "OK",
+          "actualValue": "1"
+        },
+        {
+          "metricKey": "new_maintainability_rating",
+          "status": "OK",
+          "actualValue": "1"
+        },
+        {
+          "metricKey": "new_duplicated_lines_density",
+          "status": "OK",
+          "actualValue": "0.0"
+        },
+        {
+          "metricKey": "new_security_hotspots_reviewed",
+          "status": "OK",
+          "actualValue": "100.0"
+        }
+      ],
+      "main": {
+        "commit": "b9618bb60b14ec74b4848aa087e0165faf6016b9",
+        "analyzed": "2026-12-23T13:35:32+0000",
+        "bugs": 7,
+        "vulnerabilities": 3,
+        "codeSmells": 0
+      }
+    },
+    {
+      "repository": "Manav9547/DALL-NEXUS",
+      "pullRequest": 1,
+      "commit": "9a2770a6a601b8235d61c8bf3a2660cd89da58b9",
+      "analyzed": "2026-12-23T13:36:40+0000",
+      "gate": "OK",
+      "newIssues": 0,
+      "conditions": [
+        {
+          "metricKey": "new_reliability_rating",
+          "status": "OK",
+          "actualValue": "1"
+        },
+        {
+          "metricKey": "new_security_rating",
+          "status": "OK",
+          "actualValue": "1"
+        },
+        {
+          "metricKey": "new_maintainability_rating",
+          "status": "OK",
+          "actualValue": "1"
+        },
+        {
+          "metricKey": "new_duplicated_lines_density",
+          "status": "OK",
+          "actualValue": "0.0"
+        },
+        {
+          "metricKey": "new_security_hotspots_reviewed",
+          "status": "OK",
+          "actualValue": "100.0"
+        }
+      ],
+      "main": {
+        "commit": "74d48a65d58c02807f0613536aa96a0d12d1a155",
+        "analyzed": "2026-12-23T13:35:50+0000",
+        "bugs": 5,
+        "vulnerabilities": 4,
+        "codeSmells": 38
+      }
+    }
+  ]
+}
